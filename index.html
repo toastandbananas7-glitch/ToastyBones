@@ -2327,11 +2327,12 @@
 
     // Floating toast / bone emoji: CSS-animated spans
     const fl = document.getElementById('fx-float');
-    const glyphs = ['🍞', '🍞', '💀', '🦴', '✨', '🔥'];
+    const glyphs = ['🍞', '🍞', '🍌', '🍌', '💀', '🦴', '✨', '🔥'];
+    const rareGlyph = '🧦';            // socks: about 1 floater in 10
     const count = innerWidth < 640 ? 7 : 12;
     for (let i = 0; i < count; i++) {
       const sp = document.createElement('span');
-      sp.textContent = glyphs[(Math.random() * glyphs.length) | 0];
+      sp.textContent = Math.random() < 0.1 ? rareGlyph : glyphs[(Math.random() * glyphs.length) | 0];
       sp.style.setProperty('--x', (Math.random() * 96) + '%');
       sp.style.setProperty('--s', (18 + Math.random() * 20) + 'px');
       sp.style.setProperty('--o', (0.2 + Math.random() * 0.3).toFixed(2));
