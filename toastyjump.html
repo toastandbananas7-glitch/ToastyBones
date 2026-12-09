@@ -37,6 +37,7 @@
     .panel-score{font-family:'VT323',monospace;font-size:1.05rem;color:var(--green);text-align:center;margin-top:6px;letter-spacing:1px;line-height:1.3;}
     /* OVERLAYS */
     .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.9);z-index:500;font-family:'VT323',monospace;text-align:center;padding:20px;overflow-y:auto;}
+    .overlay::before,.overlay::after{content:'';flex:1 0 0;}   /* centers short content, lets tall content scroll from the top */
     .overlay.hidden{display:none;}
     .ov-title{font-size:clamp(1.8rem,6vw,3rem);color:var(--amber);text-shadow:0 0 20px rgba(255,183,0,0.4);margin-bottom:6px;letter-spacing:2px;}
     .ov-sub{font-size:0.9rem;color:#444;letter-spacing:3px;margin-bottom:20px;}
@@ -122,6 +123,7 @@
     /* HUD */
     #hud{position:absolute;top:8px;left:8px;font-family:'VT323',monospace;font-size:1.45rem;pointer-events:none;z-index:200;line-height:1.6;}
     .hh{color:var(--green);}
+    #hud-hearts{font-size:1.2rem;letter-spacing:2px;line-height:1.25;}
     .hb{color:#d4cfa8;}
     .hwarn{color:var(--red);animation:dp 0.5s step-end infinite;}
     @keyframes dp{50%{opacity:0.3;}}
@@ -227,6 +229,7 @@
 
       /* HUD: smaller text, tighter spacing so it doesn't dominate a small screen */
       #hud{ font-size:1.2rem; line-height:1.35; top:6px; left:6px; }
+      #hud-hearts{ font-size:1.05rem; }
       .pu-row{ max-width:190px; }
       .pu-icon{ font-size:1rem; padding:1px 4px; }
 
@@ -276,6 +279,7 @@
   <!-- HUD -->
   <div id="hud">
     <div>HEIGHT: <span class="hh" id="hud-height">0</span>m</div>
+    <div id="hud-hearts"></div>
     <div>🦴 <span class="hb" id="hud-bones">0</span><span id="hud-bone-hint" style="color:#555;font-size:0.85em;"></span> &nbsp; 🎵 <span style="color:#00cfff" id="hud-bread">0</span></div>
     <div id="hud-pu" class="pu-row"></div>
     <div id="hud-warn"></div>
@@ -307,6 +311,8 @@
       🧲 <span style="color:#ffb700">Magnet</span> → sucks in <strong>ALL</strong> bones on screen for 8 seconds!<br>
       🥄 <span style="color:#e0e0e0">Spoon</span> → eat beans for +4m instead of knockback!<br>
       💿 <span style="color:#ffd23d">Golden Vinyl</span> → <strong style="color:#19f0ff">ALBUM WARP!</strong> Blasts you through a whole album!<br>
+      ❤️ You have <strong style="color:#ff6a6a">3 hearts</strong>. Unlocking an album (or a 🍞 toast) heals one.<br>
+      🔺 Spikes, 🕷️ spiders, thrown stuff and things falling from the sky hurt. <strong style="color:#7fd67f">Stomp</strong> 🐛🐜🧟🎃🎅🤡 from above!<br>
       🫘 Evil Beans = knockback!<br><br>
       <strong style="color:#888">SPACE/W/↑ jump &nbsp; A/D/← → move &nbsp; R restart</strong>
     </div>
@@ -457,13 +463,17 @@ const MAX_W = 420;        // on wide screens the playfield is a centered column,
 const SIZE_KEY = 'toastyjump.size';
 let sizeMul = (() => { try { const v = parseFloat(localStorage.getItem(SIZE_KEY)); if (v >= 0.7 && v <= 1.5) return v; } catch(e) {} return 1; })();
 let W = 0, H = 0, SC = 1, DPR = 1, FULLW = 0, OFFX = 0, hudBottom = 60;
+const EMO_CACHE = new Map();
+let bgLayer = null;
 function resize() {
   const cw = canvas.offsetWidth, ch = canvas.offsetHeight;
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  DPR = Math.min(window.devicePixelRatio || 1, 2);   // 3x phones: 2x is plenty sharp and ~55% fewer pixels to fill
   SC = Math.max(0.8, Math.min(1.9, Math.min(cw / ZOOM_W, ch / ZOOM_H) * sizeMul));
   FULLW = cw / SC; H = ch / SC;
   W = Math.min(FULLW, MAX_W); OFFX = (FULLW - W) / 2;
   canvas.width = Math.round(cw * DPR); canvas.height = Math.round(ch * DPR);
+  EMO_CACHE.clear();
+  buildBgLayer();
   buildMilestones();
 }
 window.addEventListener('resize', resize);
@@ -646,6 +656,240 @@ function bestText() {
 }
 function showBestOnStart() { document.getElementById('best-line').textContent = bestText(); }
 
+// ================================================================
+// EMOJI SPRITES: each emoji is rasterised once per size and blitted (fillText + shadowBlur per
+// frame was a big part of the choppiness, especially on phones)
+// ================================================================
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",serif';
+function emoSprite(ch, size, glow) {
+  const s = Math.max(4, Math.round(size * SC * DPR));
+  const key = ch + '|' + s + '|' + (glow || '');
+  let cv = EMO_CACHE.get(key);
+  if (cv) return cv;
+  const pad = glow ? Math.ceil(12 * SC * DPR) : 2;
+  cv = document.createElement('canvas');
+  cv.width = cv.height = s + pad * 2;
+  const g = cv.getContext('2d');
+  g.font = `${s}px ${EMOJI_FONT}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (glow) { g.shadowBlur = pad; g.shadowColor = glow; }
+  g.fillText(ch, cv.width / 2, cv.height / 2 + s * 0.05);
+  EMO_CACHE.set(key, cv);
+  return cv;
+}
+function drawEmoji(ch, x, y, size, rot, alpha, glow, flip) {
+  const cv = emoSprite(ch, size, glow);
+  const k = 1 / (SC * DPR);
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  if (flip) ctx.scale(-1, 1);
+  if (alpha !== undefined && alpha !== 1) ctx.globalAlpha = alpha;
+  ctx.drawImage(cv, -cv.width * k / 2, -cv.height * k / 2, cv.width * k, cv.height * k);
+  ctx.restore();
+}
+
+// Background: the static layers (base, vignette, grid) are pre-rendered once per resize
+function buildBgLayer() {
+  bgLayer = document.createElement('canvas');
+  bgLayer.width = Math.max(1, Math.round(W * SC * DPR));
+  bgLayer.height = Math.max(1, Math.round(H * SC * DPR));
+  const g = bgLayer.getContext('2d');
+  g.scale(SC * DPR, SC * DPR);
+  g.fillStyle = '#080810'; g.fillRect(0, 0, W, H);
+  const vg = g.createRadialGradient(W/2, H/2, H*0.1, W/2, H/2, H*0.85);
+  vg.addColorStop(0, 'rgba(0,20,40,0.35)');
+  vg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(0,255,65,0.018)'; g.lineWidth = 1;
+  for (let x = (W % 80) / 2; x < W; x += 80) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+}
+
+// ================================================================
+// THE TOASTYBONES CAST: hearts, patrollers, throwers, sky hazards.
+// Every name below is one of Evan's songs.
+// ================================================================
+const MAX_HEARTS = 3;
+let hearts = MAX_HEARTS, killedBy = '';
+let enemies = [], hazards = [];
+let skyTimer = 500, batTimer = 900, standingOn = null;
+let prevPx = 0, prevPy = 0, lastScroll = 0, renderAlpha = 1;
+
+const QUIP_HIT   = ['In The Foot','Makes Me Glitch','Headache Again','Under The Bus','Knock Me Down','Not My Style','Hold My Beer','Mistakes','Stuck','I Fall','Overstimulated!'];
+const QUIP_DEAD  = ['Wasting All My Time','The Fall','You\'re Already Dead','Descent Into Madness','This is the End','Never Again','I Give Up!','Decay','Nothing is Real!','Unless I Die','Redacted'];
+const QUIP_STOMP = ['Kick It!','In Your Face!','Get In Line!','Sign Me Up!','Level Up!','My Superstar!','Take Care of You!'];
+const QUIP_HEAL  = ['Bound for Better Days','Golden Heart','I\'m Laughing Again','Pretty Damn Perfect','Just Breathe','Wake-Up Call','Made for Me'];
+function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
+function quip(a) { return '“' + pickOne(a) + '”'; }
+
+// Patrol a platform. stomp:true = jump on its head to squash it.
+const ENEMY = {
+  worm:   { emoji:'🐛', w:24, h:20, speed:0.45, stomp:true,  from:120,  name:'a Brain Worm' },
+  ant:    { emoji:'🐜', w:20, h:16, speed:1.15, stomp:true,  from:300,  name:'Two Red Ants' },
+  spider: { emoji:'🕷️', w:26, h:22, speed:0.8,  stomp:false, from:700,  name:'a spider' },
+  zombie: { emoji:'🧟', w:28, h:32, speed:0.35, stomp:true,  from:1300, name:'a zombie (pretty sure)' },
+};
+// Sit on a platform and throw things at you
+const THROWER = {
+  pumpkin:{ emoji:'🎃', w:28, h:28, proj:'🍬', speed:2.4, arc:false, spin:0.2,  cd:[150,230], from:450,  name:'Trunk-or-Treat candy' },
+  santa:  { emoji:'🎅', w:28, h:30, proj:'🥩', speed:3.0, arc:true,  spin:0.15, cd:[170,250], from:1000, name:'Santa\'s Got Beef' },
+  clown:  { emoji:'🤡', w:28, h:30, proj:'🔪', speed:3.6, arc:false, spin:0.35, cd:[140,210], from:1600, name:'Here Come the Clowns' },
+};
+
+function updateHearts() {
+  const el = document.getElementById('hud-hearts');
+  if (el) el.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - hearts));
+}
+function healHeart(msg) {
+  if (hearts < MAX_HEARTS) { hearts++; updateHearts(); }
+  else { height += 5; updateMilestones(); }
+  spawnParts(px + PW/2, py + PH/2, 14, '#ffd23d', 3, 28, -0.02);
+  if (msg) showWarn(msg, 1300);
+}
+// returns true if the hit landed
+function hurtPlayer(src, kx) {
+  if (pinv > 0 || warpActive || !running) return false;
+  hearts--; updateHearts();
+  pinv = 100; shake = Math.max(shake, 9);
+  spawnParts(px + PW/2, py + PH/2, 14, '#ff3355', 4, 26, 0.08);
+  if (hearts <= 0) { killedBy = src; endGame(); return true; }
+  pvy = KNOCK_VY; pvx = (kx || (Math.random() < 0.5 ? -1 : 1)) * KNOCK_VX;
+  pknock = true; pknockT = 20; onGround = false; standingOn = null;
+  showWarn('💔 ' + quip(QUIP_HIT), 1000);
+  return true;
+}
+
+function addEnemy(k, pl) {
+  const T = ENEMY[k];
+  enemies.push({ kind:k, t:T, p:pl, off:Math.random() * (pl.w - T.w), dir:Math.random() < 0.5 ? -1 : 1, dead:false, deadT:0, x:pl.x, y:pl.y - T.h });
+}
+function addThrower(k, pl) {
+  const T = THROWER[k];
+  enemies.push({ kind:k, t:T, p:pl, thrower:true, off:(pl.w - T.w) / 2, dir:1, cd:T.cd[0] + Math.random() * (T.cd[1] - T.cd[0]), dead:false, deadT:0, x:pl.x, y:pl.y - T.h });
+}
+// What lives on a platform depends on how high that platform is (meters)
+function decoratePlatform(pl, platM) {
+  if (platM < 30 || pl.w < 70) return;
+  const r = Math.random();
+  let acc = 0;
+  const pSpike  = Math.min(1, (platM - 30) / 1500) * 0.36;
+  const pEnemy  = platM >= 120 ? Math.min(1, (platM - 120) / 1800) * 0.22 : 0;
+  const pThrow  = platM >= 450 ? 0.05 + Math.min(1, (platM - 450) / 2000) * 0.12 : 0;
+  const pSlide  = platM >= 250 ? Math.min(1, (platM - 250) / 1500) * 0.16 : 0;
+  const pCrumb  = platM >= 500 ? Math.min(1, (platM - 500) / 1500) * 0.13 : 0;
+  if ((acc += pSpike) > r) {
+    const sw = Math.min(44, pl.w - 44);
+    pl.spikes = { x0: Math.random() * (pl.w - sw), w: Math.round(sw) };
+    return;
+  }
+  if ((acc += pEnemy) > r) { addEnemy(pickOne(Object.keys(ENEMY).filter(k => platM >= ENEMY[k].from)), pl); return; }
+  if ((acc += pThrow) > r) { addThrower(pickOne(Object.keys(THROWER).filter(k => platM >= THROWER[k].from)), pl); return; }
+  if ((acc += pSlide) > r) {
+    pl.slide = true; pl.baseX = pl.x; pl.moveRange = 40 + Math.random() * 50;
+    pl.moveDir = Math.random() < 0.5 ? -1 : 1; pl.moveSpeed = 0.5 + Math.random() * 0.5;
+    return;
+  }
+  if ((acc += pCrumb) > r) { pl.crumble = true; }
+}
+
+function throwAt(e, tx, ty) {
+  const T = e.t, sx = e.x + T.w / 2, sy = e.y + T.h / 2;
+  const dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1;
+  let vx = dx / d * T.speed, vy = dy / d * T.speed, g = 0;
+  if (T.arc) { vy -= 2.4; g = 0.05; }
+  hazards.push({ k:'proj', emoji:T.proj, size:20, r:8, x:sx, y:sy - 4, vx, vy, g, spin:T.spin, rot:0, world:true, name:T.name });
+  spawnParts(sx, sy, 5, '#ffffff', 1.6, 12, 0);
+}
+function killEnemy(e, stomped) {
+  e.dead = true; e.deadT = 16;
+  spawnParts(e.x + e.t.w/2, e.y + e.t.h/2, 12, stomped ? '#7fd67f' : '#ff9a3d', 3.5, 24, 0.08);
+  if (stomped) {
+    height += 3; updateMilestones();
+    showWarn(quip(QUIP_STOMP) + ' +3m', 700);
+  }
+}
+function updateEnemies() {
+  const pcx = px + PW/2;
+  enemies.forEach(e => {
+    const T = e.t, pl = e.p;
+    if (e.dead) { e.deadT--; return; }
+    if (!e.thrower) {
+      e.off += e.dir * T.speed;
+      if (e.off < 0) { e.off = 0; e.dir = 1; }
+      if (e.off > pl.w - T.w) { e.off = pl.w - T.w; e.dir = -1; }
+    }
+    e.x = pl.x + e.off; e.y = pl.y - T.h;
+    if (e.thrower) {
+      e.cd--;
+      if (e.cd <= 0) {
+        const onScreen = e.y > 8 && e.y < H * 0.82;
+        const pcy = py + PH/2;
+        if (onScreen && Math.abs(pcy - (e.y + T.h/2)) < H * 0.7) { throwAt(e, pcx, pcy); e.cd = T.cd[0] + Math.random() * (T.cd[1] - T.cd[0]); }
+        else e.cd = 40;
+      }
+    }
+    const ox = px + PW - 5 > e.x + 3 && px + 5 < e.x + T.w - 3;
+    const oy = py + PH > e.y + 3 && py + 2 < e.y + T.h;
+    if (ox && oy) {
+      if (warpActive) killEnemy(e, false);
+      else if (T.stomp && pvy > 0.4 && py + PH < e.y + T.h * 0.65 + pvy) {
+        killEnemy(e, true);
+        pvy = JUMP * 0.7; onGround = false; standingOn = null; jumpBuf = 0;
+      } else if (pinv <= 0) hurtPlayer(T.name, pcx < e.x + T.w / 2 ? -1 : 1);
+    }
+  });
+  enemies = enemies.filter(e => e.p.y < H + 90 && !(e.dead && e.deadT <= 0));
+}
+
+// ---- sky hazards (screen-space): warn marker first, then they fall ----
+function spawnSky() {
+  const ch = [];
+  if (height >= 1000) ch.push('boombox', 'boombox');
+  if (height >= 1600) ch.push('pies');
+  if (height >= 2300) ch.push('bolt');
+  if (height >= 3000) ch.push('horse');
+  if (!ch.length) return;
+  const k = pickOne(ch), cx = px + PW/2;
+  const rx = () => Math.max(26, Math.min(W - 26, cx + (Math.random() - 0.5) * 150));
+  if (k === 'boombox') hazards.push({ k:'fall', emoji:'📻', size:38, r:15, x:rx(), y:-70, vy:0, ay:0.2, vmax:12, warn:55, name:'a falling Doombox' });
+  else if (k === 'horse') hazards.push({ k:'fall', emoji:'🐴', size:56, r:24, x:rx(), y:-90, vy:0, ay:0.25, vmax:14, warn:75, name:'Hooves On The Dance Floor' });
+  else if (k === 'pies') for (let i = 0; i < 4; i++) hazards.push({ k:'fall', emoji:'🥧', size:26, r:11, x:26 + Math.random() * (W - 52), y:-50, vy:0, ay:0.12, vmax:8, warn:45 + i * 16, name:'a rain of My Pi' });
+  else if (k === 'bolt') hazards.push({ k:'bolt', x:rx(), y:0, w:36, warn:75, strike:0, name:'Thunder Dump' });
+}
+function spawnBat() {
+  const left = Math.random() < 0.5;
+  hazards.push({ k:'bat', emoji:'🦇', size:26, r:11, x:left ? -30 : W + 30, y:H * 0.18 + Math.random() * H * 0.5,
+    vx:(left ? 1 : -1) * (1.7 + Math.min(1.6, height / 2500)), vy:0, wob:Math.random() * 6, name:'Bat Attack!' });
+}
+function updateHazards() {
+  const pcx = px + PW/2, pcy = py + PH/2;
+  hazards.forEach(h => {
+    if (h.warn > 0) {
+      h.warn--;
+      if (h.k === 'bolt' && h.warn === 0) { h.strike = 14; shake = Math.max(shake, 11); }
+      return;
+    }
+    if (h.k === 'bolt') {
+      if (h.strike > 0) {
+        h.strike--;
+        if (!warpActive && !h.hit && Math.abs(pcx - h.x) < h.w / 2 + PW / 2 - 3 && hurtPlayer(h.name, pcx > h.x ? 1 : -1)) h.hit = true;
+      } else h.done = true;
+      return;
+    }
+    if (h.ay) h.vy = Math.min(h.vmax || 99, (h.vy || 0) + h.ay);
+    h.x += h.vx || 0; h.y += h.vy || 0;
+    if (h.g) h.vy = (h.vy || 0) + h.g;
+    if (h.k === 'bat') h.y += Math.sin(frame * 0.09 + h.wob) * 1.7;
+    if (h.spin) h.rot = (h.rot || 0) + h.spin;
+    const dx = pcx - h.x, dy = pcy - h.y, rr = h.r + 11;
+    if (dx*dx + dy*dy < rr*rr) {
+      if (warpActive) { h.done = true; spawnParts(h.x, h.y, 12, '#ff9a3d', 4, 22, 0.05); }
+      else if (hurtPlayer(h.name, dx > 0 ? 1 : -1)) { h.done = true; spawnParts(h.x, h.y, 10, '#ff9a3d', 3, 20, 0.05); }
+    }
+  });
+  hazards = hazards.filter(h => !h.done && h.y < H + 100 && h.y > -400 && h.x > -140 && h.x < W + 140);
+}
+
 // Particles (dust, sparkles, comet sparks) live in world space so they scroll with the level
 function spawnParts(x, y, n, color, spd, life, grav) {
   for (let i = 0; i < n; i++) {
@@ -653,7 +897,7 @@ function spawnParts(x, y, n, color, spd, life, grav) {
     particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - spd * 0.3,
       life: life * (0.6 + Math.random() * 0.6), max: life, c: color, s: 1.5 + Math.random() * 2.5, g: grav || 0 });
   }
-  if (particles.length > 260) particles.splice(0, particles.length - 260);
+  if (particles.length > 160) particles.splice(0, particles.length - 160);
 }
 
 // Bone/bread bank
@@ -840,7 +1084,9 @@ function generateUp() {
 
     const y = genFrontier - gap;
 
-    platforms.push({ x, y, w:platW, h:PLATH, flash:0 });
+    const np = { x, y, w:platW, h:PLATH, flash:0 };
+    decoratePlatform(np, height + (peakY - y) / PX_PER_METER);
+    platforms.push(np);
     lastPlatX = x; lastPlatW = platW;
 
     // Bouncy cloud — more common early, rare at height. Some drift left/right to help cross big gaps.
@@ -867,14 +1113,15 @@ function generateUp() {
       const isMagnet = !isVinyl && height > 100 && Math.random() < 0.05;
       // Spoon: rare, only appears after 60m (once beans are common), lets you eat beans for points
       const isSpoon = !isVinyl && !isMagnet && height > 60 && Math.random() < 0.05;
-      const bread = !isVinyl && !isMagnet && !isSpoon && Math.random() < 0.18;
+      const isToast = !isVinyl && !isMagnet && !isSpoon && hearts < MAX_HEARTS && Math.random() < 0.09;
+      const bread = !isVinyl && !isMagnet && !isSpoon && !isToast && Math.random() < 0.18;
       // Float height: anywhere from just above this platform to near the next one up,
       // so it sits out in open air rather than glued to the platform surface
       const floatY = y - (gap * 0.3) - 12 - Math.random() * (gap * 0.35);
       collectibles.push({
         x: margin + Math.random() * (W - margin * 2),
         y: floatY,
-        type: isVinyl ? 'vinyl' : isMagnet ? 'magnet' : isSpoon ? 'spoon' : bread ? "note" : "bone",
+        type: isVinyl ? 'vinyl' : isMagnet ? 'magnet' : isSpoon ? 'spoon' : isToast ? 'toast' : bread ? "note" : "bone",
         collected: false, popFrame: -1,
         bob: Math.random() * Math.PI * 2
       });
@@ -888,6 +1135,8 @@ function scrollDown(dy) {
   collectibles.forEach(c => c.y += dy);
   beans.forEach(b        => b.y += dy);
   particles.forEach(q    => q.y += dy);
+  hazards.forEach(h      => { if (h.world) h.y += dy; });
+  lastScroll += dy;
   genFrontier += dy;
   peakY       += dy;
   startY      += dy;
@@ -1091,17 +1340,21 @@ function initGame() {
   jumpPressed=false;
   keys.left=keys.right=keys.jump=false;
   resize();
+  hearts=MAX_HEARTS; killedBy=''; enemies=[]; hazards=[]; skyTimer=500; batTimer=900; standingOn=null;
 
   const sy = H - 100;
   platforms.push({x:W/2-55, y:sy, w:110, h:PLATH, flash:0});
   lastPlatX = W/2-55; lastPlatW = 110;
   genFrontier = sy;
+  peakY = sy - PH; startY = peakY;   // needed before generateUp so platform heights are measured right
   generateUp();
 
   px=W/2-PW/2; py=sy-PH;
   pvx=0; pvy=0; onGround=true;
   pinv=0; pknock=false; pknockT=0;
   startY=py; peakY=py;
+  prevPx=px; prevPy=py; lastScroll=0; renderAlpha=1;
+  updateHearts();
 
   updateMilestones();
   updatePowerupHUD();
@@ -1138,6 +1391,9 @@ function endGame() {
     unlockedCount===0
       ? "No albums unlocked. I'm not surprised, just disappointed."
       : `${unlockedCount} / 29 albums unlocked:<br>`+unlocked.map(a=>a.name).join(' · ');
+  document.getElementById('go-sum').innerHTML =
+    `<span style="color:#ff6a6a">Taken out by ${killedBy || 'a long fall'}.</span> <em style="color:#888">${quip(QUIP_DEAD)}</em><br>`
+    + document.getElementById('go-sum').innerHTML;
   const t = unlockedCount>=19?'🔥 LEGENDARY'
     :unlockedCount>=14?'IMPRESSIVE RUN'
     :unlockedCount>=7 ?'NOT BAD'
@@ -1163,6 +1419,7 @@ function checkUnlocks() {
   if (height >= ALBUMS[unlockedCount].pts) {
     const album = ALBUMS[unlockedCount];
     unlockedCount++;
+    if (hearts < MAX_HEARTS) { hearts++; updateHearts(); }   // every album you unlock heals a heart
     updateMilestones();
     playUnlockChime();
 
@@ -1239,7 +1496,7 @@ function loop(ts) {
   } else {
     acc += dt;
     let steps = 0;
-    while (acc >= STEP_MS - 0.001 && steps < 4) {
+    while (acc >= STEP_MS && steps < 4) {
       acc -= STEP_MS; steps++;
       frame++;
       update();
@@ -1248,6 +1505,7 @@ function loop(ts) {
     }
     if (steps === 4) acc = 0;
   }
+  renderAlpha = isPaused ? 1 : Math.min(1, acc / STEP_MS);   // blend between the last two steps so motion is smooth at any refresh rate
   draw();
 }
 
@@ -1255,6 +1513,7 @@ function loop(ts) {
 // UPDATE
 // ================================================================
 function update() {
+  prevPx = px; prevPy = py; lastScroll = 0;   // for render interpolation
   if (warpActive) updateWarp();
 
   // ---- HORIZONTAL ----
@@ -1321,27 +1580,37 @@ function update() {
 
   // ---- MOVING CLOUDS ----
   platforms.forEach(p => {
-    if (p.bouncy && p.moving) {
+    if ((p.bouncy && p.moving) || p.slide) {
+      const ox = p.x;
       p.x += p.moveDir * p.moveSpeed;
       if (p.x < p.baseX - p.moveRange || p.x > p.baseX + p.moveRange) {
         p.moveDir *= -1;
       }
       p.x = Math.max(10, Math.min(W - p.w - 10, p.x));
+      p.dx = p.x - ox;
     }
   });
+  // sliding platforms carry the skull standing on them
+  if (onGround && standingOn && standingOn.dx) px += standingOn.dx;
 
   // ---- PLATFORM LANDING ----
-  onGround = false;
+  onGround = false; standingOn = null;
   if (pvy > 0 && !warpActive) {
     for (const p of platforms) {
+      if (p.gone) continue;
       const feet     = py + PH;
       const prevFeet = feet - pvy;
       if (px+PW > p.x && px < p.x+p.w && feet >= p.y && prevFeet <= p.y+4) {
         py = p.y - PH;
         const impact = pvy;
         onGround = true;
+        if (p.spikes) {
+          const sx0 = p.x + p.spikes.x0 + 2, sx1 = p.x + p.spikes.x0 + p.spikes.w - 2;
+          if (px + PW - 6 > sx0 && px + 6 < sx1 && hurtPlayer('a spike pit', (px + PW/2 < (sx0 + sx1) / 2) ? -1 : 1)) { onGround = false; break; }
+        }
         if (impact > 1.6) spawnParts(px + PW/2, p.y, Math.round(impact * 2), p.bouncy ? '#00efff' : '#7fd67f', 2.2, 20, 0.06);
         p.flash = 6;
+        if (p.crumble && !p.crumbleT) p.crumbleT = 32;
         rocketActive = false;
         if (p.bouncy) {
           pvy = JUMP * 1.55; // mega bounce!
@@ -1350,7 +1619,7 @@ function update() {
           p.flash = 18;
           showWarn('🌀 BOUNCY CLOUD! ☁️', 700);
         } else {
-          pvy = 0;
+          pvy = 0; standingOn = p;
         }
         break;
       }
@@ -1465,6 +1734,8 @@ function update() {
         updatePowerupHUD();
         showWarn('🎵 SLOW FALL! 👖', 900);
         updateMilestones();
+      } else if (c.type === 'toast') {
+        healHeart('🍞 +❤  ' + quip(QUIP_HEAL));
       } else if (c.type === 'magnet') {
         magnetActive = true;
         magnetTimer = MAGNET_DUR;
@@ -1518,6 +1789,24 @@ function update() {
     }
   });
 
+  // ---- CRUMBLING PLATFORMS ----
+  platforms.forEach(p => {
+    if (p.crumbleT > 0 && --p.crumbleT === 0) {
+      p.gone = true;
+      spawnParts(p.x + p.w/2, p.y, 22, '#c9822b', 3, 30, 0.12);
+      shake = Math.max(shake, 3);
+    }
+  });
+  platforms = platforms.filter(p => !p.gone);
+
+  // ---- ENEMIES / THROWERS / SKY HAZARDS ----
+  if (!warpActive) {
+    if (--skyTimer <= 0) { if (height >= 1000) spawnSky(); skyTimer = Math.max(200, 640 - height * 0.14) + Math.random() * 120; }
+    if (--batTimer <= 0) { if (height >= 1800) spawnBat(); batTimer = Math.max(240, 720 - height * 0.1) + Math.random() * 120; }
+  }
+  updateEnemies();
+  updateHazards();
+
   // ---- PARTICLES / WARP COVERS ----
   for (let i = particles.length - 1; i >= 0; i--) {
     const q = particles[i];
@@ -1553,15 +1842,10 @@ function initBgStars() {
 initBgStars();
 
 function drawBackground() {
-  // Base fill
-  ctx.fillStyle = '#080810';
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle radial vignette glow in center
-  const vg = ctx.createRadialGradient(W/2, H/2, H*0.1, W/2, H/2, H*0.85);
-  vg.addColorStop(0, 'rgba(0,20,40,0.35)');
-  vg.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = vg;
+  // Pre-rendered base + vignette + grid
+  if (bgLayer) ctx.drawImage(bgLayer, 0, 0, W, H);
+  // The sky slowly shifts hue as you climb the discography
+  ctx.fillStyle = `hsla(${(205 + height * 0.05) % 360},80%,45%,0.09)`;
   ctx.fillRect(0, 0, W, H);
 
   // Parallax stars — shift based on height (slower layers = further away)
@@ -1576,14 +1860,6 @@ function drawBackground() {
     ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
     ctx.fill();
   });
-
-  // Subtle vertical grid lines (city-skyline feel)
-  ctx.strokeStyle = 'rgba(0,255,65,0.018)';
-  ctx.lineWidth = 1;
-  const gridSpacing = 80;
-  for (let x = (W % gridSpacing) / 2; x < W; x += gridSpacing) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-  }
 
   // Horizontal scanline drift
   ctx.strokeStyle = 'rgba(0,255,65,0.022)';
@@ -1608,6 +1884,11 @@ function drawBackground() {
 }
 
 function draw() {
+  // Interpolate the skull and the camera between the last two simulation steps
+  const rpx = px, rpy = py, ra = renderAlpha;
+  { const dxp = px - prevPx; if (Math.abs(dxp) < W / 2) px = prevPx + dxp * ra; }
+  py = prevPy + (py - prevPy) * ra + (1 - ra) * lastScroll;
+  const worldDy = -(1 - ra) * lastScroll;
   ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0);
   if (frame % 20 === 0) {                      // where the HTML HUD ends, so canvas text sits below it
     const hud = document.getElementById('hud');
@@ -1645,6 +1926,9 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
+  ctx.save();
+  ctx.translate(0, worldDy);
+
   // Rocket particle trail
   if (rocketActive) {
     for (let i=0;i<6;i++) {
@@ -1657,43 +1941,40 @@ function draw() {
 
   // Platforms
   platforms.forEach(p => {
-    if (p.y < -20 || p.y > H+20) return;
+    if (p.y < -30 || p.y > H+20) return;
     const lit = p.flash > 0;
     if (lit) p.flash--;
     if (p.bouncy) {
-      // Draw as a glowing cyan cloud pad
       const wobble = Math.sin(frame * 0.08 + p.x) * 2;
-      ctx.save();
-      ctx.translate(p.x + p.w/2, p.y + p.h/2 + wobble);
-      ctx.shadowBlur = lit ? 20 : 8;
-      ctx.shadowColor = '#00cfff';
-      ctx.fillStyle = lit ? '#00efff' : '#00cfff';
-      ctx.font = `${p.w * 0.7}px serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.globalAlpha = 0.85;
-      ctx.fillText('☁️', 0, 0);
-      ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
-      ctx.restore();
+      drawEmoji('☁️', p.x + p.w/2, p.y + p.h/2 + wobble, p.w * 0.7, 0, 0.85, lit ? '#00efff' : '#00cfff');
     } else if (p.ghost) {
-      // double-jump platform: cyan, glowing, with a soft underglow
       ctx.fillStyle = lit ? 'rgba(25,240,255,0.35)' : 'rgba(25,240,255,0.18)';
       ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.fillStyle = 'rgba(25,240,255,0.2)'; ctx.fillRect(p.x - 1, p.y - 3, p.w + 2, 6);
       ctx.fillStyle = lit ? '#bffcff' : '#19f0ff';
-      ctx.shadowBlur = lit ? 16 : 8; ctx.shadowColor = '#19f0ff';
       ctx.fillRect(p.x, p.y, p.w, 3);
-      ctx.shadowBlur = 0;
     } else {
-      ctx.fillStyle = lit ? '#0d2a0d' : '#0a180a';
-      ctx.fillRect(p.x, p.y, p.w, p.h);
-      ctx.fillStyle = lit ? '#00ff41' : '#00aa2a';
-      ctx.shadowBlur = lit ? 14 : 4;
-      ctx.shadowColor = lit ? '#00ff41' : '#006620';
-      ctx.fillRect(p.x, p.y, p.w, 3);
-      ctx.shadowBlur = 0;
+      let base = '#0a180a', top = '#00aa2a', glow = 'rgba(0,255,65,0.14)', topLit = '#00ff41';
+      if (p.crumble) { base = '#2a1a0a'; top = '#c9822b'; glow = 'rgba(255,170,60,0.14)'; topLit = '#ffd08a'; }
+      else if (p.slide) { base = '#241a05'; top = '#ffb700'; glow = 'rgba(255,183,0,0.14)'; topLit = '#ffe08a'; }
+      const sx = p.crumbleT > 0 ? (Math.random() - 0.5) * 3 : 0;
+      ctx.fillStyle = base; ctx.fillRect(p.x + sx, p.y, p.w, p.h);
+      ctx.fillStyle = glow; ctx.fillRect(p.x + sx - 1, p.y - 3, p.w + 2, 6);
+      ctx.fillStyle = lit ? topLit : top; ctx.fillRect(p.x + sx, p.y, p.w, 3);
+      if (p.crumble) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let cx = p.x + 14; cx < p.x + p.w - 8; cx += 22) { ctx.moveTo(cx + sx, p.y + 1); ctx.lineTo(cx + 4 + sx, p.y + 5); ctx.lineTo(cx + 1 + sx, p.y + p.h); }
+        ctx.stroke();
+      } else if (p.slide) {
+        ctx.fillStyle = 'rgba(255,183,0,0.7)'; ctx.font = '9px VT323'; ctx.textAlign = 'center';
+        ctx.fillText('◀  ▶', p.x + p.w/2, p.y + p.h - 1); ctx.textAlign = 'left';
+      }
     }
+    if (p.spikes) drawSpikes(p);
   });
+  drawEnemies();
+  drawHazards(true);
 
   // Collectibles
   collectibles.forEach(c => {
@@ -1701,10 +1982,10 @@ function draw() {
       const age = frame - c.popFrame;
       if (age < 26) {
         ctx.globalAlpha = 1 - age/26;
-        ctx.fillStyle = c.type==='vinyl' ? '#ffd23d' : c.type==='note' ? '#00cfff' : c.type==='magnet' ? '#ffb700' : c.type==='spoon' ? '#e0e0e0' : '#d4cfa8';
+        ctx.fillStyle = c.type==='vinyl' ? '#ffd23d' : c.type==='toast' ? '#ff6a6a' : c.type==='note' ? '#00cfff' : c.type==='magnet' ? '#ffb700' : c.type==='spoon' ? '#e0e0e0' : '#d4cfa8';
         ctx.font = 'bold 13px VT323';
         ctx.textAlign = 'center';
-        const label = c.type==='vinyl' ? '💿 ALBUM WARP!' : c.type==='note' ? '👖 SLOW FALL' : c.type==='magnet' ? '🧲 MAGNET!' : c.type==='spoon' ? '🥄 SPOON!' : '+🦴';
+        const label = c.type==='vinyl' ? '💿 ALBUM WARP!' : c.type==='toast' ? '🍞 +❤' : c.type==='note' ? '👖 SLOW FALL' : c.type==='magnet' ? '🧲 MAGNET!' : c.type==='spoon' ? '🥄 SPOON!' : '+🦴';
         ctx.fillText(label, c.x, c.y - age*1.8);
         ctx.globalAlpha=1; ctx.textAlign='left';
       }
@@ -1714,6 +1995,7 @@ function draw() {
     const cy = c.y + Math.sin(frame*0.07+c.bob)*4;
     if (cy < -20 || cy > H+20) return;
     if (c.type==='vinyl') drawVinyl(c.x, cy);
+    else if (c.type==='toast') drawEmoji('🍞', c.x, cy, 24 + Math.sin(frame*0.1)*1.5, Math.sin(frame*0.07)*0.15, 1, '#ffb700');
     else if (c.type==='bone') drawBone(c.x, cy);
     else if (c.type==='note') drawNote(c.x, cy);
     else if (c.type==='magnet') drawMagnet(c.x, cy);
@@ -1805,6 +2087,9 @@ function draw() {
     drawPants(px + PW/2, py + PH + 4, frame);
   }
 
+  ctx.restore();   // end of the interpolated world layer
+  drawHazards(false);
+
   // Next album hint (hidden during a warp, which has its own bar)
   if (!warpActive && unlockedCount < ALBUMS.length) {
     const next = ALBUMS[unlockedCount];
@@ -1850,6 +2135,7 @@ function draw() {
     ctx.textAlign = 'left';
     ctx.restore();
   }
+  px = rpx; py = rpy;
 }
 
 // ================================================================
@@ -1920,52 +2206,85 @@ function drawBone(bx, by) {
 }
 
 function drawNote(bx, by) {
-  ctx.save();
-  ctx.font = '22px serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  // Gentle pulse
-  const scale = 1 + Math.sin(frame * 0.1 + by) * 0.08;
-  ctx.translate(bx, by);
-  ctx.scale(scale, scale);
-  // Cyan glow
-  ctx.shadowBlur = 8;
-  ctx.shadowColor = '#00cfff';
-  ctx.fillText('🎵', 0, 0);
-  ctx.shadowBlur = 0;
-  ctx.restore();
+  const s = 1 + Math.sin(frame * 0.1 + by) * 0.08;
+  drawEmoji('🎵', bx, by, Math.round(22 * s), 0, 1, '#00cfff');
 }
 
 function drawMagnet(bx, by) {
-  ctx.save();
-  ctx.font = '22px serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  // Spin the magnet
-  const angle = frame * 0.06;
-  ctx.translate(bx, by);
-  ctx.rotate(angle);
-  ctx.shadowBlur = 12;
-  ctx.shadowColor = '#ffb700';
-  ctx.fillText('🧲', 0, 0);
-  ctx.shadowBlur = 0;
-  ctx.restore();
+  drawEmoji('🧲', bx, by, 22, frame * 0.06, 1, '#ffb700');
 }
 
 function drawSpoon(bx, by) {
-  ctx.save();
-  ctx.font = '22px serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  // Gentle wobble, like it's eager to be used
-  const wobble = Math.sin(frame * 0.1) * 0.2;
-  ctx.translate(bx, by);
-  ctx.rotate(wobble);
-  ctx.shadowBlur = 10;
-  ctx.shadowColor = '#e0e0e0';
-  ctx.fillText('🥄', 0, 0);
-  ctx.shadowBlur = 0;
-  ctx.restore();
+  drawEmoji('🥄', bx, by, 22, Math.sin(frame * 0.1) * 0.2, 1, '#e0e0e0');
+}
+
+function drawSpikes(p) {
+  const x0 = p.x + p.spikes.x0, n = Math.max(2, Math.round(p.spikes.w / 9)), sw = p.spikes.w / n;
+  ctx.fillStyle = '#ececec';
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) { const x = x0 + i * sw; ctx.moveTo(x, p.y); ctx.lineTo(x + sw/2, p.y - 11); ctx.lineTo(x + sw, p.y); }
+  ctx.fill();
+  ctx.fillStyle = '#ff3355';
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) { const x = x0 + i * sw; ctx.moveTo(x + sw*0.3, p.y - 7); ctx.lineTo(x + sw/2, p.y - 11); ctx.lineTo(x + sw*0.7, p.y - 7); }
+  ctx.fill();
+}
+
+function drawEnemies() {
+  enemies.forEach(e => {
+    const T = e.t;
+    if (e.y < -40 || e.y > H + 40) return;
+    let alpha = 1, sc = 1, ox = 0;
+    if (e.dead) { const k = Math.max(0, e.deadT / 16); alpha = k; sc = 0.4 + 0.6 * k; }
+    if (e.thrower && !e.dead && e.cd < 36) {
+      ox = (Math.random() - 0.5) * 2.4;
+      ctx.fillStyle = '#ff3355'; ctx.font = 'bold 20px VT323'; ctx.textAlign = 'center';
+      ctx.fillText('!', e.x + T.w/2, e.y - 6); ctx.textAlign = 'left';
+    }
+    const glow = e.thrower ? '#ff9a3d' : (T.stomp ? null : '#ff3355');   // red glow = don't stomp me
+    drawEmoji(T.emoji, e.x + T.w/2 + ox, e.y + T.h/2 + (e.dead ? T.h * 0.25 * (1 - sc) : 0),
+      Math.max(T.w, T.h) * 1.15 * sc, 0, alpha, glow, !e.thrower && e.dir > 0);
+  });
+}
+
+// world=true: thrown things (inside the scrolling world); world=false: sky hazards and bats (screen space)
+function drawHazards(world) {
+  hazards.forEach(h => {
+    if (!!h.world !== world) return;
+    if (h.warn > 0) {
+      const pulse = 0.5 + 0.5 * Math.abs(Math.sin(frame * 0.3));
+      if (h.k === 'bolt') {
+        ctx.fillStyle = `rgba(255,240,90,${0.06 + 0.1 * pulse})`;
+        ctx.fillRect(h.x - h.w/2, 0, h.w, H);
+      } else {
+        ctx.strokeStyle = 'rgba(255,51,85,0.2)'; ctx.lineWidth = 1;
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath(); ctx.moveTo(h.x, 0); ctx.lineTo(h.x, H); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const my = Math.max(44, hudBottom + 26);
+      ctx.save();
+      ctx.globalAlpha = 0.5 + 0.5 * pulse;
+      ctx.fillStyle = h.k === 'bolt' ? '#ffe45a' : '#ff3355';
+      ctx.font = 'bold 26px VT323'; ctx.textAlign = 'center';
+      ctx.fillText(h.k === 'bolt' ? '⚡!' : '▼!', h.x, my);
+      ctx.restore();
+      return;
+    }
+    if (h.k === 'bolt') {
+      const a = Math.max(0, h.strike / 14);
+      ctx.save();
+      ctx.globalAlpha = 0.25 + 0.6 * a;
+      ctx.fillStyle = '#fff6a8'; ctx.fillRect(h.x - h.w/2, 0, h.w, H);
+      ctx.globalAlpha = 1; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(h.x, 0);
+      for (let y = 20; y < H; y += 26) ctx.lineTo(h.x + (Math.random() - 0.5) * 22, y);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    drawEmoji(h.emoji, h.x, h.y, h.size, h.rot || 0, 1, h.k === 'proj' ? '#ff3355' : null);
+  });
 }
 
 // Billowing pair of pants used as a parachute during Slow Fall
@@ -2020,14 +2339,7 @@ function drawPants(cx, topY, frameNum) {
 }
 
 function drawEmojiBean(tx, ty, tw, th) {
-  ctx.save();
-  ctx.font='40px serif';
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  const wobble = Math.sin(frame*0.2)*0.15;
-  ctx.translate(tx+tw/2, ty+th/2);
-  ctx.rotate(wobble);
-  ctx.fillText('🫘', 0, 0);
-  ctx.restore();
+  drawEmoji('🫘', tx + tw/2, ty + th/2, 40, Math.sin(frame * 0.2) * 0.15);
 }
 
 // ================================================================
