@@ -50,9 +50,9 @@
     .score-lbl{font-size:0.95rem;color:#333;letter-spacing:3px;margin-bottom:14px;}
     .go-sum{font-family:'Share Tech Mono',monospace;font-size:0.9rem;color:#666;margin-bottom:20px;line-height:1.6;max-width:380px;}
     .size-ctl{display:flex;align-items:center;justify-content:center;gap:10px;font-family:'VT323',monospace;font-size:1.3rem;color:#888;letter-spacing:2px;margin-bottom:12px;}
-    .size-btn{background:#0d0d0d;border:2px solid #2a2a2a;border-radius:6px;color:#bbb;font-family:'VT323',monospace;font-size:1.4rem;padding:2px 14px;cursor:pointer;}
-    .size-btn:hover{border-color:var(--green);color:var(--green);}
-    .size-val{min-width:3.4em;color:var(--green);}
+    .speed-btn,.size-btn{background:#0d0d0d;border:2px solid #2a2a2a;border-radius:6px;color:#bbb;font-family:'VT323',monospace;font-size:1.4rem;padding:2px 14px;cursor:pointer;}
+    .speed-btn:hover,.size-btn:hover{border-color:var(--green);color:var(--green);}
+    .size-val,.speed-val{min-width:3.4em;color:var(--green);}
     /* UNLOCK TOAST — corner popup, game never pauses */
     #unlock-toast {
       position: absolute;
@@ -314,9 +314,10 @@
       ❤️ You have <strong style="color:#ff6a6a">3 hearts</strong>. Unlocking an album (or a 🍞 toast) heals one.<br>
       🔺 Spikes, 🕷️ spiders, thrown stuff and things falling from the sky hurt. <strong style="color:#7fd67f">Stomp</strong> 🐛🐜🧟🎃🎅🤡 from above!<br>
       🫘 Evil Beans = knockback!<br><br>
-      <strong style="color:#888">SPACE/W/↑ jump &nbsp; A/D/← → move &nbsp; R restart</strong>
+      <strong style="color:#888">SPACE/W/↑ jump (<span style="color:#7fd67f">tap = hop, hold = high</span>) &nbsp; A/D/← → move &nbsp; R restart</strong>
     </div>
     <div class="size-ctl">SIZE <button class="size-btn" data-d="-1">A−</button><span class="size-val">100%</span><button class="size-btn" data-d="1">A+</button></div>
+    <div class="size-ctl">SPEED <button class="speed-btn" data-d="-1">−</button><span class="speed-val">130%</span><button class="speed-btn" data-d="1">+</button></div>
     <div id="best-line" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.15rem;letter-spacing:2px;margin-bottom:10px;"></div>
     <button class="ov-btn" id="btn-start">▶ JUMP IN</button>
   </div>
@@ -329,6 +330,7 @@
     <div class="go-sum" id="go-sum"></div>
     <div id="go-best" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.2rem;letter-spacing:2px;margin-bottom:12px;"></div>
     <div class="size-ctl">SIZE <button class="size-btn" data-d="-1">A−</button><span class="size-val">100%</span><button class="size-btn" data-d="1">A+</button></div>
+    <div class="size-ctl">SPEED <button class="speed-btn" data-d="-1">−</button><span class="speed-val">130%</span><button class="speed-btn" data-d="1">+</button></div>
     <button class="ov-btn g" id="btn-retry" style="margin-bottom:10px;">↺ TRY AGAIN</button>
     <a href="https://toastybones.com" style="color:#2a2a2a;font-size:0.72rem;letter-spacing:2px;text-decoration:none;">← RETURN TO BASE</a>
   </div>
@@ -353,6 +355,7 @@
       <div class="opt-btn" id="opt-mute" title="Mute/unmute">🔊</div>
       <div class="opt-btn" id="opt-next" title="Next track">⏭</div>
     </div>
+    <div class="size-ctl">SPEED <button class="speed-btn" data-d="-1">−</button><span class="speed-val">130%</span><button class="speed-btn" data-d="1">+</button></div>
     <button class="ov-btn g" id="btn-resume" style="margin-bottom:10px;">▶ RESUME</button>
     <a href="https://toastybones.com" style="color:#2a2a2a;font-size:0.72rem;letter-spacing:2px;text-decoration:none;">← RETURN TO BASE</a>
   </div>
@@ -460,6 +463,11 @@ const ctx = canvas.getContext('2d');
 // device pixel ratio, so it is sharp on phones. sizeMul is the player's Size setting.
 const ZOOM_W = 300, ZOOM_H = 480;
 const MAX_W = 420;        // on wide screens the playfield is a centered column, like Doodle Jump
+// Game speed (simulation rate multiplier). 1.0 = the original 60 steps/s. Default 1.3: the game felt
+// like slow motion once it stopped running fast on high-refresh screens.
+const SPEED_KEY = 'toastyjump.speed';
+let speedMul = (() => { try { const v = parseFloat(localStorage.getItem(SPEED_KEY)); if (v >= 0.8 && v <= 1.8) return v; } catch(e) {} return 1.3; })();
+let STEP_MS = 1000 / (60 * speedMul);
 const SIZE_KEY = 'toastyjump.size';
 let sizeMul = (() => { try { const v = parseFloat(localStorage.getItem(SIZE_KEY)); if (v >= 0.7 && v <= 1.5) return v; } catch(e) {} return 1; })();
 let W = 0, H = 0, SC = 1, DPR = 1, FULLW = 0, OFFX = 0, hudBottom = 60;
@@ -627,6 +635,8 @@ let rockets  = 0;       // banked rocket boosts
 let rocketActive = false, rocketTimer = 0;
 let jumpPressed = false, jumpHeld = false;
 let coyote = 0, jumpBuf = 0;           // forgiving jump timing
+let jumpCut = false;                   // true while a ground jump can still be shortened by letting go
+const JUMP_MIN = 7;                    // rise speed kept when the button is released early (a short hop)
 const COYOTE_FRAMES = 6, BUFFER_FRAMES = 6;
 
 // Album Warp (golden vinyl)
@@ -754,7 +764,7 @@ function hurtPlayer(src, kx) {
   spawnParts(px + PW/2, py + PH/2, 14, '#ff3355', 4, 26, 0.08);
   if (hearts <= 0) { killedBy = src; endGame(); return true; }
   pvy = KNOCK_VY; pvx = (kx || (Math.random() < 0.5 ? -1 : 1)) * KNOCK_VX;
-  pknock = true; pknockT = 20; onGround = false; standingOn = null;
+  pknock = true; pknockT = 20; onGround = false; standingOn = null; jumpCut = false;
   showWarn('💔 ' + quip(QUIP_HIT), 1000);
   return true;
 }
@@ -1013,6 +1023,17 @@ sliderTrack.addEventListener('mousedown', e => sliderStart(e.clientX));
 window.addEventListener('mousemove', e => { if (sliderActive) sliderUpdateFromX(e.clientX); });
 window.addEventListener('mouseup', () => { if (sliderActive) sliderReset(); });
 
+function updateSpeedLabels() {
+  document.querySelectorAll('.speed-val').forEach(el => el.textContent = Math.round(speedMul * 100) + '%');
+}
+document.querySelectorAll('.speed-btn').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  speedMul = Math.max(0.8, Math.min(1.8, Math.round((speedMul + (+b.dataset.d) * 0.1) * 10) / 10));
+  STEP_MS = 1000 / (60 * speedMul);
+  try { localStorage.setItem(SPEED_KEY, String(speedMul)); } catch(err) {}
+  updateSpeedLabels();
+}));
+updateSpeedLabels();
 function updateSizeLabels() {
   document.querySelectorAll('.size-val').forEach(el => el.textContent = Math.round(sizeMul * 100) + '%');
 }
@@ -1337,7 +1358,7 @@ function initGame() {
   magnetActive=false; magnetTimer=0;
   slowFallActive=false; slowFallTimer=0;
   spoonActive=false; spoonTimer=0;
-  warpActive=false; warpCovers=[]; particles=[]; vinylPity=0; shake=0; coyote=0; jumpBuf=0;
+  jumpCut=false; warpActive=false; warpCovers=[]; particles=[]; vinylPity=0; shake=0; coyote=0; jumpBuf=0;
   toastTimers.forEach(clearTimeout); toastTimers=[];
   jumpPressed=false;
   keys.left=keys.right=keys.jump=false;
@@ -1484,7 +1505,7 @@ function updateMilestones() {
 // Fixed 60 Hz simulation: phones and monitors that refresh at 90/120/144 Hz used to run the
 // whole game (physics, timers, beans) proportionally faster. Draw every display frame,
 // but step the simulation in exact 1/60 s slices.
-const STEP_MS = 1000 / 60;
+
 let lastTs = 0, acc = 0;
 function loop(ts) {
   if (!running) return;
@@ -1533,7 +1554,7 @@ function update() {
   if (onGround) coyote = COYOTE_FRAMES; else if (coyote > 0) coyote--;
   if (!warpActive) {
     if (jumpBuf > 0 && (onGround || coyote > 0)) {
-      pvy = JUMP; onGround = false; coyote = 0; jumpBuf = 0;
+      pvy = JUMP; onGround = false; coyote = 0; jumpBuf = 0; jumpCut = true;
       spawnParts(px + PW/2, py + PH, 6, '#6fbf6f', 2, 18, 0.05);
     } else if (jumpPressed && !onGround && airJumps > 0) {
       // Use a double jump
@@ -1546,6 +1567,12 @@ function update() {
       updatePowerupHUD();
       showWarn('💨 DOUBLE JUMP! +PLATFORM', 800);
     }
+  }
+
+  // ---- VARIABLE JUMP HEIGHT (Mario style): let go early and the rise is cut short ----
+  if (jumpCut) {
+    if (pvy >= 0 || rocketActive || warpActive) jumpCut = false;
+    else if (!keys.jump && pvy < -JUMP_MIN) pvy = -JUMP_MIN;
   }
 
   // ---- ROCKET BOOST (auto-runs full duration once activated) ----
