@@ -218,14 +218,9 @@
       margin-bottom: 1rem;
       text-align: center;
       position: relative;
-      background: linear-gradient(100deg, var(--toast), var(--ember), var(--hot), var(--volt), var(--hot), var(--ember), var(--toast));
-      background-size: 300% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-      filter: drop-shadow(0 3px 0 #1a0026) drop-shadow(0 0 14px rgba(255,46,147,0.55));
-      animation: titleSheen 7s linear infinite, glitchHeader 5s infinite;
+      color: #ffd54a;
+      text-shadow: 0 3px 0 #1a0026, 0 0 10px rgba(255,46,147,0.75), 0 0 22px rgba(255,122,47,0.45);
+      animation: glitchHeader 5s infinite;
     }
 
     .section-title::before,
@@ -235,17 +230,14 @@
       left: 0;
       width: 100%;
       background: transparent;
-      -webkit-text-fill-color: currentColor;
       overflow: hidden;
       opacity: 0;
       pointer-events: none;
-      mix-blend-mode: screen;
+      text-shadow: none;
     }
 
     .section-title::before { color: var(--ice); top: -2px; clip-path: inset(0 0 50% 0); animation: glitchHeaderBefore 5s infinite linear; }
     .section-title::after  { color: var(--hot); top: 2px;  clip-path: inset(50% 0 0 0); animation: glitchHeaderAfter  5s infinite linear; }
-
-    @keyframes titleSheen { to { background-position: -300% 0; } }
 
     /* Neon rule under each header (inserted by script) */
     .title-rule {
@@ -781,18 +773,13 @@
     body::before {
       content: '';
       position: fixed;
-      inset: -20%;
+      inset: 0;
       z-index: -1;
       pointer-events: none;
       background:
         radial-gradient(40% 35% at 20% 25%, rgba(255,46,147,0.20), transparent 70%),
         radial-gradient(35% 40% at 80% 30%, rgba(157,77,255,0.20), transparent 70%),
         radial-gradient(45% 40% at 55% 85%, rgba(255,122,47,0.16), transparent 70%);
-      animation: washDrift 26s ease-in-out infinite alternate;
-    }
-    @keyframes washDrift {
-      from { transform: translate3d(-3%, -2%, 0) scale(1); }
-      to   { transform: translate3d(3%, 3%, 0) scale(1.12); }
     }
 
     #fx-particles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
@@ -807,21 +794,18 @@
     }
 
     /* Scroll reveal */
-    .reveal { opacity: 0; transform: translateY(34px) scale(0.98); filter: blur(6px);
-      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22,1,0.36,1), filter 0.8s ease; }
-    .reveal.in { opacity: 1; transform: none; filter: none; }
+    .reveal { opacity: 0; transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease-out; }
+    .reveal.in { opacity: 1; transform: none; }
 
     /* Animated gradient-border panel (bio) */
-    @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
     .rebirth-panel {
       border: 3px solid transparent;
       background:
         linear-gradient(rgba(8,4,16,0.82), rgba(8,4,16,0.82)) padding-box,
-        conic-gradient(from var(--ang), var(--toast), var(--hot), var(--volt), var(--ice), var(--toast)) border-box;
-      animation: spinBorder 6s linear infinite;
+        conic-gradient(from 200deg, var(--toast), var(--hot), var(--volt), var(--ice), var(--toast)) border-box;
       box-shadow: 0 0 40px rgba(255,46,147,0.22), 0 0 80px rgba(157,77,255,0.15), inset 0 0 40px rgba(0,0,0,0.6);
     }
-    @keyframes spinBorder { to { --ang: 360deg; } }
 
     /* Shirt cards: lift, glow, shine sweep */
     .grid > div.bg-black\/60 {
@@ -877,8 +861,8 @@
     #on-air { background: linear-gradient(90deg, #ff1f5a, var(--hot)); }
 
     @media (prefers-reduced-motion: reduce) {
-      .section-title, .section-title::before, .section-title::after, body::before, .rebirth-panel { animation: none !important; }
-      .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .section-title, .section-title::before, .section-title::after { animation: none !important; }
+      .reveal { opacity: 1; transform: none; transition: none; }
       #fx-particles, .spark { display: none; }
     }
   </style>
@@ -2206,52 +2190,49 @@
 
     if (reduce) return;
 
-    // Floating toast / bone particles
+    // Floating toast / bone particles (emoji pre-rendered once, drawn as sprites)
     const cv = document.getElementById('fx-particles');
     const ctx = cv.getContext('2d');
     const glyphs = ['🍞', '🍞', '💀', '🦴', '✨', '🔥'];
-    let W = 0, H = 0, parts = [];
+    const sprites = glyphs.map(g => {
+      const c = document.createElement('canvas'); c.width = c.height = 48;
+      const x = c.getContext('2d'); x.font = '38px serif'; x.textBaseline = 'middle'; x.textAlign = 'center';
+      x.fillText(g, 24, 26); return c;
+    });
+    let parts = [];
     function size() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
+      cv.width = innerWidth; cv.height = innerHeight;
     }
     function spawn(initial) {
       return {
         x: Math.random() * innerWidth,
         y: initial ? Math.random() * innerHeight : innerHeight + 30,
-        s: 14 + Math.random() * 20,
-        v: 0.25 + Math.random() * 0.6,
+        s: 18 + Math.random() * 20,
+        v: 0.5 + Math.random() * 1.0,
         sw: Math.random() * Math.PI * 2,
-        r: Math.random() * 0.6 - 0.3,
-        g: glyphs[(Math.random() * glyphs.length) | 0],
-        a: 0.18 + Math.random() * 0.3
+        g: sprites[(Math.random() * sprites.length) | 0],
+        a: 0.2 + Math.random() * 0.3
       };
     }
     size();
-    const count = innerWidth < 640 ? 14 : 28;
+    const count = innerWidth < 640 ? 7 : 12;
     for (let i = 0; i < count; i++) parts.push(spawn(true));
     window.addEventListener('resize', size);
-    let running = true;
+    let running = true, lastT = 0;
     document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(tick); });
-    function tick() {
+    function tick(t) {
       if (!running) return;
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      requestAnimationFrame(tick);
+      if (t - lastT < 33) return;   // ~30 fps is plenty for slow drift
+      lastT = t;
+      ctx.clearRect(0, 0, cv.width, cv.height);
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
-        p.y -= p.v; p.sw += 0.012;
-        const x = p.x + Math.sin(p.sw) * 18;
-        ctx.save();
+        p.y -= p.v; p.sw += 0.025;
         ctx.globalAlpha = p.a;
-        ctx.translate(x, p.y);
-        ctx.rotate(p.r + Math.sin(p.sw) * 0.3);
-        ctx.font = p.s + 'px serif';
-        ctx.fillText(p.g, 0, 0);
-        ctx.restore();
-        if (p.y < -40) parts[i] = spawn(false);
+        ctx.drawImage(p.g, p.x + Math.sin(p.sw) * 18, p.y, p.s, p.s);
+        if (p.y < -50) parts[i] = spawn(false);
       }
-      requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
 
@@ -2261,13 +2242,12 @@
       let last = 0;
       window.addEventListener('mousemove', (e) => {
         const now = performance.now();
-        if (now - last < 45) return;
+        if (now - last < 80) return;
         last = now;
         const d = document.createElement('div');
         d.className = 'spark';
         const c = cols[(Math.random() * cols.length) | 0];
         d.style.background = c;
-        d.style.boxShadow = '0 0 10px ' + c;
         d.style.left = e.clientX + 'px';
         d.style.top = e.clientY + 'px';
         d.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
