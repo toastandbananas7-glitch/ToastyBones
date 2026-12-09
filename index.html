@@ -526,37 +526,6 @@
       pointer-events: none;
     }
 
-    /* ============ TIP JAR ============ */
-    .tip-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.85rem;
-      font-weight: bold;
-      padding: 0.85rem 1.6rem;
-      border-radius: 0.6rem;
-      text-decoration: none;
-      letter-spacing: 0.06em;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
-    }
-
-    .tip-btn:hover { transform: translateY(-2px) scale(1.03); }
-
-    .tip-cashapp {
-      background: #00d632;
-      color: #000;
-      box-shadow: 0 0 18px rgba(0,214,50,0.45), 0 4px 0 #00801e;
-    }
-    .tip-cashapp:hover { box-shadow: 0 0 34px rgba(0,214,50,0.9), 0 4px 0 #00801e; }
-
-    .tip-paypal {
-      background: #0070ba;
-      color: #fff;
-      box-shadow: 0 0 18px rgba(0,112,186,0.45), 0 4px 0 #004270;
-    }
-    .tip-paypal:hover { box-shadow: 0 0 34px rgba(0,112,186,0.9), 0 4px 0 #004270; }
 
     /* ============ NEW BADGE ============ */
     .new-badge {
@@ -849,7 +818,6 @@
     @keyframes sparkFade { to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
 
     /* Footer + misc recolor */
-    .tip-btn { font-family: 'Bungee', 'Orbitron', sans-serif; font-weight: 400; }
     #on-air { background: linear-gradient(90deg, #ff1f5a, var(--hot)); }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1975,34 +1943,6 @@
       <span class="listen-name">Suno</span>
     </a>
 
-  </div>
-</section>
-
-<!-- Tip Jar Section -->
-<section id="tip-jar" class="py-16 px-6 text-center">
-  <h2 class="section-title" data-text="Buy Me a Coffee">Buy Me a Coffee</h2>
-
-  <div class="max-w-lg mx-auto bg-black/70 border-2 border-yellow-400 rounded-xl p-6 sm:p-8 shadow-2xl"
-       style="box-shadow: 0 0 30px rgba(255,251,0,0.12), inset 0 0 40px rgba(0,0,0,0.6);">
-    <div class="text-4xl mb-3">☕</div>
-    <p class="text-white/85 font-tech text-sm sm:text-base leading-relaxed">
-      If something here made you laugh, or hit a little harder than
-      you expected, you can throw a couple bucks at the next late night in the studio.
-    </p>
-
-    <div class="flex flex-col sm:flex-row gap-4 justify-center mt-7">
-      <a href="https://cash.app/$Toastandbananas" target="_blank" rel="noopener" class="tip-btn tip-cashapp">
-        💵 Cash App
-      </a>
-      <a href="https://paypal.me/toastandbananas"|
-         target="_blank" rel="noopener" class="tip-btn tip-paypal">
-        🅿️ PayPal
-      </a>
-    </div>
-
-    <p class="text-white/40 font-tech text-xs mt-6">
-      Cash App: $Toastandbananas &nbsp;•&nbsp; PayPal: @toastandbananas
-    </p>
   </div>
 </section>
 

@@ -1006,6 +1006,64 @@ const ALBUMS = [
       {name:'Violent',id:'7rqsxiNZEUYPPgjbz7SDvl'},{name:'Through Me',id:'5HSNSMVlOSQ4XwlkbL4sCg'},
       {name:'The Sun Eats My Skin',id:'5bdbQJoIcVSlYMy6tyxOrC'},{name:"Don't Look Away",id:'5I14IeCDVgWNhMAiC4CYVx'},
     ]},
+  { id:'', name:'spiders bats and black cats', color:'#ff6a00',
+    songs:[
+      {name:'Jack Skellington',id:''},
+      {name:'Here Come the Clowns',id:''},
+      {name:'The Witching Hour',id:''},
+      {name:'Reddit Creep',id:''},
+      {name:'Get In Line!',id:''},
+      {name:'Through Me (Glitched)',id:''},
+      {name:'55 Dollars',id:''},
+      {name:'Haunted Bagpipe on a Hill!',id:''},
+      {name:'The Haunt',id:''},
+      {name:'Bat Attack!',id:''},
+      {name:'Brain Worms!',id:''},
+      {name:'Doombox',id:''},
+      {name:'Horse Corpse',id:''},
+      {name:'Blood and Nutella',id:''},
+      {name:'Stapled',id:''},
+      {name:'Kandi Girl',id:''},
+      {name:'The Decomposer',id:''},
+      {name:'Descent Into Madness',id:''},
+      {name:"My Candy's Alive!",id:''},
+      {name:'Beware',id:''},
+      {name:'The Fall',id:''},
+      {name:'Do Your Part',id:''},
+    ]},
+  { id:'', name:'It Always Fails', color:'#00e5ff',
+    songs:[
+      {name:'Ignorant',id:''},
+      {name:'Backwards',id:''},
+      {name:'Radio(Active)',id:''},
+      {name:"Everything's An Ad!",id:''},
+      {name:'Wake-Up Call',id:''},
+      {name:'Caving In',id:''},
+      {name:'Blame',id:''},
+      {name:'88%',id:''},
+      {name:'Maximum Rizz',id:''},
+      {name:'Drifting Away',id:''},
+      {name:'We Could Be Better',id:''},
+      {name:'Pick Up Cats',id:''},
+      {name:'I Kinda Miss Covid...',id:''},
+      {name:'All The Little Things',id:''},
+      {name:'20 Years',id:''},
+      {name:'The Algorithm Hates Me',id:''},
+      {name:'Draculaura',id:''},
+      {name:"There's A Tumbleweed Pokemon!",id:''},
+    ]},
+  { id:'', name:'Bonewood Graft', color:'#9dff3d',
+    songs:[
+      {name:'Into The Dark',id:''},
+      {name:'My Own Little Alien!',id:''},
+      {name:'Trunk-or-Treat',id:''},
+      {name:'Icky Sticky!',id:''},
+      {name:'A Sliver of Me',id:''},
+      {name:'Brew You!',id:''},
+      {name:"My Knife's Bigger Than Yours",id:''},
+      {name:"I'm Just a Ghost",id:''},
+      {name:"Pretty Sure I'm a Zombie!",id:''},
+    ]},
 ];
 
 // ══════════════════════════════════════════════
@@ -1296,7 +1354,9 @@ function showFinalResult(album, song) {
   document.getElementById('res-song-name').textContent = `"${song.name}"`;
   document.getElementById('res-verdict').textContent = getVerdict();
   // autoplay=1 starts the track immediately
-  document.getElementById('spotify-wrap').innerHTML = `
+  const hasSp = !!song.id;
+  document.getElementById('btn-spotify').style.display = hasSp ? '' : 'none';
+  document.getElementById('spotify-wrap').innerHTML = !hasSp ? '' : `
     <iframe style="border-radius:8px"
       src="https://open.spotify.com/embed/track/${song.id}?utm_source=generator&theme=0&autoplay=1"
       width="100%" height="152" frameBorder="0"

@@ -180,7 +180,7 @@
         <h2>DESTROY THE DISCOGRAPHY</h2>
         <p>Every album sends <b>5 random tracks</b> at you — type the titles to shoot them down.
         First letter locks your target. Clear all 5 and the <b>ALBUM BOSS</b> arrives:
-        type the full album title to move on. Survive all 26 albums to win. No saves — fresh run every time.</p>
+        type the full album title to move on. Survive all 29 albums to win. No saves — fresh run every time.</p>
         <p class="hint">Powerups: <b>[1]</b> Multi-Shot &nbsp; <b>[2]</b> Abbreviation Mode &nbsp; <b>[3]</b> Echo Storm &nbsp; <b>[4]</b> CLEAR SCREEN<br>
         Bosses are immune to powerups — those you type with your own two hands.<br>
         Typos cost 25 points. [ESC] drop target &nbsp; [TAB] pause &nbsp; [`] mute</p>
@@ -226,7 +226,7 @@
 <script>
 /* ============================================================
    TOASTYTYPE v2 (ALPHA) — a ToastyBones typing shooter
-   Run = 26 albums in order. Each album: 5 random tracks, then
+   Run = 29 albums in order. Each album: 5 random tracks, then
    the album-title boss. Cover art paths are relative to the
    repo root, exactly as the files are named on GitHub Pages
    (case-sensitive!).
@@ -285,6 +285,12 @@ const ALBUMS = [
 "MyNameIsToastyBones","You Hate My Songs","Makes Me Glitch","I Hate Everything Now","My Old Friend, Time","All My Friends","Can't Relate","Cult of Bryan","Something About You","Falling Again","In My Head","I Don't Like Horses...","Creatures of Habit","Can't","Inside Joke To Me","Wasting All My Time","I'm Just Stupid","Bitter End"]},
 {name:"It's Growing on Me!",cover:"igon.png",tracks:[
 "All Mine","Walking Tumor","The Guy That Dies Everyday","Blood Flood","You're Already Dead","Decay","I Got Abducted on Halloween!","Dragons Riding Dragons","Super-super-superstitious!","The Cult of Generosity","Violent","Through Me","The Sun Eats My Skin","Don't Look Away"]},
+{name:"spiders bats and black cats",cover:"sbabc.jpg",tracks:[
+"Jack Skellington","Here Come the Clowns","The Witching Hour","Reddit Creep","Get In Line!","Through Me (Glitched)","55 Dollars","Haunted Bagpipe on a Hill!","The Haunt","Bat Attack!","Brain Worms!","Doombox","Horse Corpse","Blood and Nutella","Stapled","Kandi Girl","The Decomposer","Descent Into Madness","My Candy's Alive!","Beware","The Fall","Do Your Part"]},
+{name:"It Always Fails",cover:"italwaysfails.jpg",tracks:[
+"Ignorant","Backwards","Radio(Active)","Everything's An Ad!","Wake-Up Call","Caving In","Blame","88%","Maximum Rizz","Drifting Away","We Could Be Better","Pick Up Cats","I Kinda Miss Covid...","All The Little Things","20 Years","The Algorithm Hates Me","Draculaura","There's A Tumbleweed Pokemon!"]},
+{name:"Bonewood Graft",cover:"bonewoodgraft.jpg",tracks:[
+"Into The Dark","My Own Little Alien!","Trunk-or-Treat","Icky Sticky!","A Sliver of Me","Brew You!","My Knife's Bigger Than Yours","I'm Just a Ghost","Pretty Sure I'm a Zombie!"]}
 ];
 
 /* ---------- config ---------- */
@@ -301,7 +307,7 @@ const CFG = {
   bossSpeedMult:.5,
   spawnGap:[2.4,1.2],          // seconds ramp
 };
-const KILLS_TO_WIN = ALBUMS.length*(CFG.tracksPerAlbum+1); // 156
+const KILLS_TO_WIN = ALBUMS.length*(CFG.tracksPerAlbum+1); // 174
 
 /* ---------- normalize ---------- */
 function normalize(s){
@@ -516,7 +522,7 @@ function endGame(won){
   const cleared=albumDone.filter(Boolean).length;
   ov.innerHTML=`
     <h1>${won?"DISCOGRAPHY DESTROYED":"GAME OVER"}</h1>
-    <h2>${won?"You survived all 26 albums. Legend.":"The ships got through on \""+ALBUMS[waveIdx].name+"\"."}</h2>
+    <h2>${won?"You survived all 29 albums. Legend.":"The ships got through on \""+ALBUMS[waveIdx].name+"\"."}</h2>
     <table>
       <tr><td>Score</td><td>${Math.max(0,Math.floor(score))}</td></tr>
       <tr><td>Albums completed</td><td>${cleared} / ${ALBUMS.length}</td></tr>
