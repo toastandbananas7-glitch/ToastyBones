@@ -20,7 +20,7 @@
   <meta name="twitter:title" content="ToastyBones">
   <meta name="twitter:description" content="🔥 NEW RELEASE 🔥 Listen to It's Growing on Me! and more.">
   <meta name="twitter:image" content="igon.png">
-  <link rel="preload" href="tvstatic.jpg" as="image" type="image/jpeg">
+  <link rel="preload" href="bg-rebirth.jpg" as="image" type="image/jpeg">
 
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -57,16 +57,17 @@
       margin: 0;
       padding: 0;
     }
-    /* Background lives on html only: it propagates to the canvas, so the z-index:-1 effects layers
-       (particles, color wash) paint above it everywhere. A body background would sit on top of them
-       and hide them for the first screen of the page (body is only 100% tall). */
-    html {
-      background-image: url('bg-rebirth.jpg');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-      background-color: black;
+    /* Page background is its own fixed layer (#site-bg), not background-attachment:fixed, which repaints on
+       every scroll step and shows gray, unpainted bands on big images. The z-index:-1 effects (particles,
+       color wash) sit above it; the body itself paints no background. */
+    html { background: #000; }
+    #site-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: #000 url('bg-rebirth.jpg') center / cover no-repeat;
+      transform: translateZ(0);
+      pointer-events: none;
     }
 
     /* ============ CRT OVERLAY ============ */
@@ -876,6 +877,7 @@
 
 <body class="font-tech crt-on">
 
+<div id="site-bg" aria-hidden="true"></div>
 <canvas id="fx-particles" aria-hidden="true"></canvas>
 <div id="scroll-progress" aria-hidden="true"></div>
 
