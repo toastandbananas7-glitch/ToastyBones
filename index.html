@@ -56,6 +56,11 @@
       height: 100%;
       margin: 0;
       padding: 0;
+    }
+    /* Background lives on html only: it propagates to the canvas, so the z-index:-1 effects layers
+       (particles, color wash) paint above it everywhere. A body background would sit on top of them
+       and hide them for the first screen of the page (body is only 100% tall). */
+    html {
       background-image: url('bg-rebirth.jpg');
       background-size: cover;
       background-position: center;
