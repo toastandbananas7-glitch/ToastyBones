@@ -28,26 +28,30 @@
     .panel-title{font-family:'VT323',monospace;font-size:0.65rem;color:#2a2a2a;letter-spacing:2px;margin-bottom:6px;text-align:center;}
     .progress-track{flex:1;width:18px;background:#0d0d0d;border:1px solid #181818;border-radius:9px;position:relative;overflow:visible;margin:0 auto;}
     .progress-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,var(--gdim),var(--green));border-radius:9px;transition:height 0.3s;box-shadow:0 0 6px var(--green);}
-    .album-milestone{position:absolute;right:24px;width:26px;height:26px;border-radius:3px;border:1px solid #1a1a1a;overflow:hidden;transition:all 0.3s;}
+    .album-milestone{position:absolute;right:24px;width:30px;height:30px;border-radius:3px;border:1px solid #1a1a1a;overflow:hidden;transition:all 0.3s;}
     .album-milestone img{width:100%;height:100%;object-fit:cover;opacity:0.2;filter:grayscale(100%);transition:all 0.4s;}
     .album-milestone.unlocked img{opacity:1;filter:none;}
     .album-milestone.unlocked{border-color:var(--green);box-shadow:0 0 6px rgba(0,255,65,0.4);}
     .album-milestone.current{border-color:var(--amber);animation:mpulse 1.2s ease-in-out infinite;}
     @keyframes mpulse{0%,100%{box-shadow:0 0 4px rgba(255,183,0,0.3);}50%{box-shadow:0 0 12px rgba(255,183,0,0.7);}}
-    .panel-score{font-family:'VT323',monospace;font-size:0.8rem;color:var(--green);text-align:center;margin-top:6px;letter-spacing:1px;line-height:1.3;}
+    .panel-score{font-family:'VT323',monospace;font-size:1.05rem;color:var(--green);text-align:center;margin-top:6px;letter-spacing:1px;line-height:1.3;}
     /* OVERLAYS */
     .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.9);z-index:500;font-family:'VT323',monospace;text-align:center;padding:20px;overflow-y:auto;}
     .overlay.hidden{display:none;}
     .ov-title{font-size:clamp(1.8rem,6vw,3rem);color:var(--amber);text-shadow:0 0 20px rgba(255,183,0,0.4);margin-bottom:6px;letter-spacing:2px;}
     .ov-sub{font-size:0.9rem;color:#444;letter-spacing:3px;margin-bottom:20px;}
-    .ov-desc{font-family:'Share Tech Mono',monospace;font-size:0.78rem;color:#555;line-height:1.75;max-width:380px;margin-bottom:24px;}
-    .ov-btn{background:transparent;border:2px solid var(--amber);color:var(--amber);font-family:'VT323',monospace;font-size:1.6rem;padding:9px 36px;cursor:pointer;letter-spacing:3px;border-radius:5px;transition:all 0.15s;display:inline-block;}
+    .ov-desc{font-family:'Share Tech Mono',monospace;font-size:0.95rem;color:#666;line-height:1.7;max-width:460px;margin-bottom:20px;}
+    .ov-btn{background:transparent;border:2px solid var(--amber);color:var(--amber);font-family:'VT323',monospace;font-size:2rem;padding:10px 40px;cursor:pointer;letter-spacing:3px;border-radius:5px;transition:all 0.15s;display:inline-block;}
     .ov-btn:hover{background:rgba(255,183,0,0.12);}
     .ov-btn.g{border-color:var(--green);color:var(--green);}
     .ov-btn.g:hover{background:rgba(0,255,65,0.1);}
     .score-big{font-size:clamp(2.5rem,10vw,4.5rem);color:var(--green);text-shadow:0 0 24px rgba(0,255,65,0.5);line-height:1;margin-bottom:4px;}
-    .score-lbl{font-size:0.75rem;color:#333;letter-spacing:3px;margin-bottom:14px;}
-    .go-sum{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:#444;margin-bottom:20px;line-height:1.6;max-width:300px;}
+    .score-lbl{font-size:0.95rem;color:#333;letter-spacing:3px;margin-bottom:14px;}
+    .go-sum{font-family:'Share Tech Mono',monospace;font-size:0.9rem;color:#666;margin-bottom:20px;line-height:1.6;max-width:380px;}
+    .size-ctl{display:flex;align-items:center;justify-content:center;gap:10px;font-family:'VT323',monospace;font-size:1.3rem;color:#888;letter-spacing:2px;margin-bottom:12px;}
+    .size-btn{background:#0d0d0d;border:2px solid #2a2a2a;border-radius:6px;color:#bbb;font-family:'VT323',monospace;font-size:1.4rem;padding:2px 14px;cursor:pointer;}
+    .size-btn:hover{border-color:var(--green);color:var(--green);}
+    .size-val{min-width:3.4em;color:var(--green);}
     /* UNLOCK TOAST — corner popup, game never pauses */
     #unlock-toast {
       position: absolute;
@@ -60,7 +64,7 @@
       padding: 10px 16px 10px 10px;
       z-index: 600;
       pointer-events: none;
-      max-width: 280px;
+      max-width: 340px;
       box-shadow: 0 0 24px rgba(0,255,65,0.3), 0 0 8px rgba(0,255,65,0.15);
       opacity: 0;
       /* Center-screen starting position */
@@ -95,7 +99,7 @@
       transform:translate(-50%,-50%) scale(0.7);
       z-index:550; pointer-events:none;
       font-family:'VT323',monospace;
-      font-size:clamp(1.3rem, 5vw, 2rem);
+      font-size:clamp(1.7rem, 6.5vw, 2.8rem);
       color:var(--green);
       text-shadow:0 0 16px rgba(0,255,65,0.6), 0 0 4px rgba(0,0,0,0.8);
       letter-spacing:2px; text-align:center; white-space:nowrap;
@@ -111,19 +115,19 @@
       transform:translate(-50%,-160%) scale(0.95);
       transition: opacity 0.6s ease-in, transform 0.7s ease-in;
     }
-    .t-art { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; border: 2px solid var(--gdim); flex-shrink: 0; box-shadow: 0 0 10px rgba(0,255,65,0.2); }
+    .t-art { width: 76px; height: 76px; border-radius: 6px; object-fit: cover; border: 2px solid var(--gdim); flex-shrink: 0; box-shadow: 0 0 10px rgba(0,255,65,0.2); }
     .t-text { display: flex; flex-direction: column; gap: 3px; }
-    .t-lbl { font-family: 'VT323', monospace; font-size: 0.8rem; color: var(--green); letter-spacing: 3px; }
-    .t-name { font-family: 'VT323', monospace; font-size: 1.2rem; color: #fff; line-height: 1.2; }
+    .t-lbl { font-family: 'VT323', monospace; font-size: 1.05rem; color: var(--green); letter-spacing: 3px; }
+    .t-name { font-family: 'VT323', monospace; font-size: 1.55rem; color: #fff; line-height: 1.2; }
     /* HUD */
-    #hud{position:absolute;top:8px;left:8px;font-family:'VT323',monospace;font-size:1.05rem;pointer-events:none;z-index:200;line-height:1.6;}
+    #hud{position:absolute;top:8px;left:8px;font-family:'VT323',monospace;font-size:1.45rem;pointer-events:none;z-index:200;line-height:1.6;}
     .hh{color:var(--green);}
     .hb{color:#d4cfa8;}
     .hwarn{color:var(--red);animation:dp 0.5s step-end infinite;}
     @keyframes dp{50%{opacity:0.3;}}
     /* POWERUP ICONS in HUD */
-    .pu-row{display:flex;gap:4px;margin-top:2px;flex-wrap:wrap;max-width:160px;}
-    .pu-icon{font-size:0.9rem;background:rgba(0,0,0,0.5);border:1px solid #2a2a2a;border-radius:3px;padding:1px 4px;font-family:'VT323',monospace;line-height:1.2;}
+    .pu-row{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;max-width:240px;}
+    .pu-icon{font-size:1.2rem;background:rgba(0,0,0,0.5);border:1px solid #2a2a2a;border-radius:3px;padding:1px 4px;font-family:'VT323',monospace;line-height:1.2;}
     .pu-icon.dj{border-color:#00cfff;color:#00cfff;}
     .pu-icon.rk{border-color:#ff3355;color:#ff3355;}
     /* MOBILE ZONES — invisible drag areas for left/right movement */
@@ -137,12 +141,12 @@
     #pause-btn{
       position:absolute; top:8px; right:8px; z-index:250;
       background:rgba(0,0,0,0.65); border:1px solid #2a2a2a; border-radius:6px;
-      width:36px; height:36px; display:flex; align-items:center; justify-content:center;
-      font-size:1.2rem; cursor:pointer; color:#888; transition:all 0.15s;
+      width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+      font-size:1.5rem; cursor:pointer; color:#888; transition:all 0.15s;
     }
     #pause-btn:hover{border-color:var(--green); color:var(--green);}
     /* PAUSE SCREEN */
-    #scr-pause .opt-track{font-family:'VT323',monospace; font-size:0.85rem; color:#888; margin-bottom:16px; text-align:center;}
+    #scr-pause .opt-track{font-family:'VT323',monospace; font-size:1.15rem; color:#888; margin-bottom:16px; text-align:center;}
     #scr-pause .opt-row{display:flex; gap:10px; margin-bottom:24px;}
     #scr-pause .opt-btn{
       background:#0d0d0d; border:2px solid #2a2a2a; border-radius:6px;
@@ -222,21 +226,21 @@
       #mc-slider-track{ left:14px; right:104px; }
 
       /* HUD: smaller text, tighter spacing so it doesn't dominate a small screen */
-      #hud{ font-size:0.85rem; line-height:1.4; top:6px; left:6px; }
-      .pu-row{ max-width:120px; }
-      .pu-icon{ font-size:0.75rem; padding:1px 3px; }
+      #hud{ font-size:1.2rem; line-height:1.35; top:6px; left:6px; }
+      .pu-row{ max-width:190px; }
+      .pu-icon{ font-size:1rem; padding:1px 4px; }
 
-      #pause-btn{ width:30px; height:30px; font-size:1rem; top:6px; right:6px; }
+      #pause-btn{ width:38px; height:38px; font-size:1.25rem; top:6px; right:44px; }
 
       /* Overlays: tighten padding/width so text wraps nicely on small screens */
-      .ov-desc{ font-size:0.72rem; max-width:92vw; line-height:1.55; }
+      .ov-desc{ font-size:0.82rem; max-width:94vw; line-height:1.5; margin-bottom:14px; }
       .ov-title{ font-size:clamp(1.4rem,7vw,2.2rem); }
-      .ov-btn{ font-size:1.3rem; padding:8px 28px; }
+      .ov-btn{ font-size:1.6rem; padding:8px 32px; }
 
       /* Unlock toast: don't let it eat the whole screen width */
       #unlock-toast{ max-width:78vw; }
-      .t-art{ width:48px; height:48px; }
-      .t-name{ font-size:0.95rem; }
+      .t-art{ width:58px; height:58px; }
+      .t-name{ font-size:1.2rem; }
     }
 
     /* Extra-narrow phones */
@@ -306,6 +310,7 @@
       🫘 Evil Beans = knockback!<br><br>
       <strong style="color:#888">SPACE/W/↑ jump &nbsp; A/D/← → move &nbsp; R restart</strong>
     </div>
+    <div class="size-ctl">SIZE <button class="size-btn" data-d="-1">A−</button><span class="size-val">100%</span><button class="size-btn" data-d="1">A+</button></div>
     <div id="best-line" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.15rem;letter-spacing:2px;margin-bottom:10px;"></div>
     <button class="ov-btn" id="btn-start">▶ JUMP IN</button>
   </div>
@@ -317,6 +322,7 @@
     <div class="score-lbl">METERS CLIMBED</div>
     <div class="go-sum" id="go-sum"></div>
     <div id="go-best" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.2rem;letter-spacing:2px;margin-bottom:12px;"></div>
+    <div class="size-ctl">SIZE <button class="size-btn" data-d="-1">A−</button><span class="size-val">100%</span><button class="size-btn" data-d="1">A+</button></div>
     <button class="ov-btn g" id="btn-retry" style="margin-bottom:10px;">↺ TRY AGAIN</button>
     <a href="https://toastybones.com" style="color:#2a2a2a;font-size:0.72rem;letter-spacing:2px;text-decoration:none;">← RETURN TO BASE</a>
   </div>
@@ -442,10 +448,22 @@ function playUnlockChime() {
 }
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
-let W = 0, H = 0;
+// The game world is a fixed-ish logical size (about ZOOM_W x ZOOM_H units) that gets zoomed to fit
+// the screen, Doodle Jump style: everything (sprites, platforms, canvas text) scales together, so
+// gameplay and physics are identical on every device, just bigger. The canvas also renders at the
+// device pixel ratio, so it is sharp on phones. sizeMul is the player's Size setting.
+const ZOOM_W = 300, ZOOM_H = 480;
+const MAX_W = 420;        // on wide screens the playfield is a centered column, like Doodle Jump
+const SIZE_KEY = 'toastyjump.size';
+let sizeMul = (() => { try { const v = parseFloat(localStorage.getItem(SIZE_KEY)); if (v >= 0.7 && v <= 1.5) return v; } catch(e) {} return 1; })();
+let W = 0, H = 0, SC = 1, DPR = 1, FULLW = 0, OFFX = 0, hudBottom = 60;
 function resize() {
-  W = canvas.offsetWidth; H = canvas.offsetHeight;
-  canvas.width = W; canvas.height = H;
+  const cw = canvas.offsetWidth, ch = canvas.offsetHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  SC = Math.max(0.8, Math.min(1.9, Math.min(cw / ZOOM_W, ch / ZOOM_H) * sizeMul));
+  FULLW = cw / SC; H = ch / SC;
+  W = Math.min(FULLW, MAX_W); OFFX = (FULLW - W) / 2;
+  canvas.width = Math.round(cw * DPR); canvas.height = Math.round(ch * DPR);
   buildMilestones();
 }
 window.addEventListener('resize', resize);
@@ -571,6 +589,7 @@ const KNOCK_VX  = 3.0;
 const KNOCK_VY  = -6.5;
 // 1 meter = how many pixels of climb (affects score feel)
 const PX_PER_METER = 80;
+const CAM_Y = 0.42;       // fraction of screen height where the skull is held while climbing
 
 // ================================================================
 // GAME STATE
@@ -750,6 +769,17 @@ sliderTrack.addEventListener('mousedown', e => sliderStart(e.clientX));
 window.addEventListener('mousemove', e => { if (sliderActive) sliderUpdateFromX(e.clientX); });
 window.addEventListener('mouseup', () => { if (sliderActive) sliderReset(); });
 
+function updateSizeLabels() {
+  document.querySelectorAll('.size-val').forEach(el => el.textContent = Math.round(sizeMul * 100) + '%');
+}
+document.querySelectorAll('.size-btn').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  sizeMul = Math.max(0.7, Math.min(1.5, Math.round((sizeMul + (+b.dataset.d) * 0.1) * 10) / 10));
+  try { localStorage.setItem(SIZE_KEY, String(sizeMul)); } catch(err) {}
+  updateSizeLabels();
+  if (!running) resize();
+}));
+updateSizeLabels();
 document.getElementById('btn-start').addEventListener('click', startGame);
 document.getElementById('btn-retry').addEventListener('click', startGame);
 document.getElementById('btn-winretry').addEventListener('click', startGame);
@@ -1328,10 +1358,10 @@ function update() {
   }
 
   // ---- CAMERA ----
-  if (py < H * 0.38) {
-    const dy = H * 0.38 - py;
+  if (py < H * CAM_Y) {
+    const dy = H * CAM_Y - py;
     scrollDown(dy);
-    py = H * 0.38;
+    py = H * CAM_Y;
   }
 
   // ---- HEIGHT SCORE ----
@@ -1578,8 +1608,16 @@ function drawBackground() {
 }
 
 function draw() {
+  ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0);
+  if (frame % 20 === 0) {                      // where the HTML HUD ends, so canvas text sits below it
+    const hud = document.getElementById('hud');
+    hudBottom = (hud.offsetTop + hud.offsetHeight) / SC + 6;
+  }
+  if (OFFX > 0) { ctx.fillStyle = '#050509'; ctx.fillRect(0, 0, FULLW, H); }
   ctx.save();
   if (shake > 0.3) { ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake); shake *= 0.9; } else shake = 0;
+  ctx.translate(OFFX, 0);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();   // everything in the playfield stays inside its column
   drawBackground();
 
   // Album Warp backdrop: speed streaks + album covers rushing past
@@ -1776,27 +1814,41 @@ function draw() {
       ctx.font = '15px VT323';
       ctx.fillStyle = '#ffb700';
       ctx.textAlign = 'center';
-      ctx.fillText('▲ NEXT: '+next.name, W/2, 28);
+      ctx.fillText('▲ NEXT: '+next.name, W/2, hudBottom + 14);
       ctx.textAlign = 'left';
       ctx.globalAlpha = 1;
     }
   }
   ctx.restore();
 
+  // Neon walls marking the edges of the playfield column on wide screens
+  if (OFFX > 0) {
+    ctx.save();
+    ctx.shadowBlur = 14; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,46,147,0.7)'; ctx.shadowColor = '#ff2e93';
+    ctx.beginPath(); ctx.moveTo(OFFX, 0); ctx.lineTo(OFFX, H); ctx.stroke();
+    ctx.strokeStyle = 'rgba(25,240,255,0.7)'; ctx.shadowColor = '#19f0ff';
+    ctx.beginPath(); ctx.moveTo(OFFX + W, 0); ctx.lineTo(OFFX + W, H); ctx.stroke();
+    ctx.restore();
+  }
+
   // Warp HUD: cyan edge glow and a progress bar toward the target album
   if (warpActive) {
+    ctx.save(); ctx.translate(OFFX, 0);
     const vg = ctx.createRadialGradient(W/2, H/2, H*0.3, W/2, H/2, H*0.85);
     vg.addColorStop(0, 'rgba(25,240,255,0)');
     vg.addColorStop(1, 'rgba(25,240,255,0.28)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     const pct = Math.max(0, Math.min(1, (height - warpStartH) / (warpTarget - warpStartH)));
     const bw = Math.min(260, W * 0.6), bx = (W - bw) / 2;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx, 40, bw, 8);
+    const by = hudBottom + 20;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx, by, bw, 8);
     ctx.fillStyle = '#19f0ff'; ctx.shadowBlur = 10; ctx.shadowColor = '#19f0ff';
-    ctx.fillRect(bx, 40, bw * pct, 8); ctx.shadowBlur = 0;
+    ctx.fillRect(bx, by, bw * pct, 8); ctx.shadowBlur = 0;
     ctx.font = '16px VT323'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23d';
-    ctx.fillText('WARPING → ' + warpName, W/2, 34);
+    ctx.fillText('WARPING → ' + warpName, W/2, by - 5);
     ctx.textAlign = 'left';
+    ctx.restore();
   }
 }
 
