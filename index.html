@@ -760,7 +760,21 @@
   <style id="rebirth-fx">
     /* ============ REBIRTH EFFECTS (2026-12-08) ============ */
 
-    #fx-particles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    /* Floating emoji: plain CSS-animated spans (compositor-only transforms), no canvas */
+    #fx-float { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    #fx-float span {
+      position: absolute; bottom: -60px; left: var(--x);
+      font-size: var(--s); opacity: var(--o); line-height: 1;
+      animation: floatUp var(--d) linear var(--dl) infinite;
+      will-change: transform;
+    }
+    @keyframes floatUp {
+      0%   { transform: translate3d(0, 0, 0) rotate(-12deg); }
+      25%  { transform: translate3d(18px, -28vh, 0) rotate(10deg); }
+      50%  { transform: translate3d(-14px, -56vh, 0) rotate(-8deg); }
+      75%  { transform: translate3d(16px, -84vh, 0) rotate(12deg); }
+      100% { transform: translate3d(0, -118vh, 0) rotate(-12deg); }
+    }
 
     /* Scroll progress bar */
     #scroll-progress {
@@ -841,7 +855,7 @@
     @media (prefers-reduced-motion: reduce) {
       .section-title, .section-title::before, .section-title::after { animation: none !important; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      #fx-particles, .spark { display: none; }
+      #fx-float, .spark { display: none; }
     }
   </style>
   <link rel="stylesheet" href="carousel-pro.css">
@@ -850,7 +864,7 @@
 <body class="font-tech crt-on">
 
 <div id="site-bg" aria-hidden="true"></div>
-<canvas id="fx-particles" aria-hidden="true"></canvas>
+<div id="fx-float" aria-hidden="true"></div>
 <div id="scroll-progress" aria-hidden="true"></div>
 
 <!-- CRT Overlay -->
@@ -2169,51 +2183,20 @@
 
     if (reduce) return;
 
-    // Floating toast / bone particles (emoji pre-rendered once, drawn as sprites)
-    const cv = document.getElementById('fx-particles');
-    const ctx = cv.getContext('2d');
+    // Floating toast / bone emoji: CSS-animated spans
+    const fl = document.getElementById('fx-float');
     const glyphs = ['🍞', '🍞', '💀', '🦴', '✨', '🔥'];
-    const sprites = glyphs.map(g => {
-      const c = document.createElement('canvas'); c.width = c.height = 48;
-      const x = c.getContext('2d'); x.font = '38px serif'; x.textBaseline = 'middle'; x.textAlign = 'center';
-      x.fillText(g, 24, 26); return c;
-    });
-    let parts = [];
-    function size() {
-      cv.width = innerWidth; cv.height = innerHeight;
-    }
-    function spawn(initial) {
-      return {
-        x: Math.random() * innerWidth,
-        y: initial ? Math.random() * innerHeight : innerHeight + 30,
-        s: 18 + Math.random() * 20,
-        v: 0.5 + Math.random() * 1.0,
-        sw: Math.random() * Math.PI * 2,
-        g: sprites[(Math.random() * sprites.length) | 0],
-        a: 0.2 + Math.random() * 0.3
-      };
-    }
-    size();
     const count = innerWidth < 640 ? 7 : 12;
-    for (let i = 0; i < count; i++) parts.push(spawn(true));
-    window.addEventListener('resize', size);
-    let running = true, lastT = 0;
-    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(tick); });
-    function tick(t) {
-      if (!running) return;
-      requestAnimationFrame(tick);
-      if (t - lastT < 33) return;   // ~30 fps is plenty for slow drift
-      lastT = t;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      for (let i = 0; i < parts.length; i++) {
-        const p = parts[i];
-        p.y -= p.v; p.sw += 0.025;
-        ctx.globalAlpha = p.a;
-        ctx.drawImage(p.g, p.x + Math.sin(p.sw) * 18, p.y, p.s, p.s);
-        if (p.y < -50) parts[i] = spawn(false);
-      }
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.textContent = glyphs[(Math.random() * glyphs.length) | 0];
+      sp.style.setProperty('--x', (Math.random() * 96) + '%');
+      sp.style.setProperty('--s', (18 + Math.random() * 20) + 'px');
+      sp.style.setProperty('--o', (0.2 + Math.random() * 0.3).toFixed(2));
+      sp.style.setProperty('--d', (16 + Math.random() * 18).toFixed(1) + 's');
+      sp.style.setProperty('--dl', (-Math.random() * 30).toFixed(1) + 's');
+      fl.appendChild(sp);
     }
-    requestAnimationFrame(tick);
 
     // Cursor sparkles (mouse devices only)
     if (window.matchMedia('(hover: hover)').matches) {
