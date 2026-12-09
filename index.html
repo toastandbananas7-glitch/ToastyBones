@@ -858,6 +858,68 @@
       #fx-float, .spark { display: none; }
     }
   </style>
+  <style id="now-spinning-css">
+    /* ============ NOW SPINNING PLAYER STRIP + SHUFFLE (2026-12-08) ============ */
+    #now-spinning {
+      --glow: #ffc23d;
+      position: fixed; z-index: 9000;
+      left: 15rem; right: 7.5rem; bottom: 1.1rem;
+      max-width: 48rem; margin: 0 auto;
+      display: flex; align-items: center; gap: 0.9rem;
+      padding: 0.7rem 1rem; border-radius: 1rem;
+      background: rgba(8,4,16,0.9);
+      border: 2px solid var(--glow);
+      box-shadow: 0 0 26px var(--glow), inset 0 0 22px rgba(0,0,0,0.6);
+      transform: translateY(170%); opacity: 0; pointer-events: none;
+      transition: transform 0.5s cubic-bezier(0.34,1.4,0.5,1), opacity 0.3s ease;
+    }
+    #now-spinning.open { transform: none; opacity: 1; pointer-events: auto; }
+    .ns-art { position: relative; width: 5.2rem; height: 3.6rem; flex: 0 0 auto; }
+    .ns-cover { position: absolute; left: 0; top: 0; width: 3.6rem; height: 3.6rem; object-fit: cover; border-radius: 0.4rem; z-index: 2; box-shadow: 0 0 10px rgba(0,0,0,0.7); }
+    .ns-vinyl {
+      position: absolute; right: 0; top: 0.3rem; width: 3rem; height: 3rem; border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0 16%, #0a0a0a 17% 100%), repeating-radial-gradient(circle, #181818 0 2px, #0a0a0a 2px 4px);
+      background-blend-mode: normal;
+      animation: nsSpin 1.4s linear infinite;
+    }
+    @keyframes nsSpin { to { transform: rotate(360deg); } }
+    .ns-info { min-width: 0; flex: 1 1 auto; }
+    .ns-label { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; letter-spacing: 0.18em; color: var(--glow); text-shadow: 0 0 8px var(--glow); }
+    .ns-title { font-family: 'Bungee', sans-serif; font-size: 1.05rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.15rem; }
+    .ns-eq { display: flex; align-items: flex-end; gap: 3px; height: 1.8rem; flex: 0 0 auto; }
+    .ns-eq i { width: 4px; height: 100%; background: var(--glow); border-radius: 2px; transform-origin: 50% 100%; animation: nsEq 0.9s ease-in-out infinite alternate; }
+    .ns-eq i:nth-child(2) { animation-duration: 0.6s; animation-delay: -0.2s; }
+    .ns-eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.5s; }
+    .ns-eq i:nth-child(4) { animation-duration: 0.7s; animation-delay: -0.1s; }
+    .ns-eq i:nth-child(5) { animation-duration: 1s; animation-delay: -0.7s; }
+    @keyframes nsEq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+    .ns-btn, .ns-skip, .ns-close {
+      flex: 0 0 auto; border-radius: 9999px; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: bold; text-decoration: none; line-height: 1;
+    }
+    .ns-skip, .ns-close { width: 2.2rem; height: 2.2rem; background: transparent; border: 2px solid var(--glow); color: var(--glow); font-size: 0.95rem; }
+    .ns-skip:hover, .ns-close:hover { background: var(--glow); color: #000; }
+    .ns-btn { padding: 0.7rem 1.1rem; font-size: 0.78rem; letter-spacing: 0.06em; }
+    .ns-play { background: var(--glow); color: #000; box-shadow: 0 0 16px var(--glow); }
+    .ns-play:hover { transform: scale(1.06); }
+    .ns-yt { border: 2px solid var(--glow); color: var(--glow); }
+    .ns-yt:hover { background: var(--glow); color: #000; }
+    @media (max-width: 639px) {
+      #now-spinning { left: 0.6rem; right: 0.6rem; bottom: 8.4rem; gap: 0.55rem; padding: 0.55rem 0.7rem; }
+      .ns-eq, .ns-yt { display: none; }
+      .ns-title { font-size: 0.85rem; }
+      .ns-btn { padding: 0.6rem 0.8rem; font-size: 0.7rem; }
+    }
+
+    .pro-shuffle {
+      position: absolute; top: 0.25rem; right: 5.4rem; z-index: 300;
+      background: rgba(0,0,0,0.65); border: 2px solid var(--toast); color: var(--toast);
+      border-radius: 9999px; padding: 0.2rem 0.9rem; font-family: 'Bungee', sans-serif; font-size: 0.8rem; cursor: pointer;
+      box-shadow: 0 0 12px rgba(255,194,61,0.4);
+    }
+    .pro-shuffle:hover:not(:disabled) { background: var(--toast); color: #000; }
+    .pro-shuffle:disabled { opacity: 0.6; cursor: default; }
+    @media (prefers-reduced-motion: reduce) { .ns-vinyl, .ns-eq i { animation: none; } }
+  </style>
   <link rel="stylesheet" href="carousel-pro.css">
 </head>
 
@@ -997,6 +1059,21 @@
      style="background:#111; color:#4de8ff;">
     ⌨️ Type
   </a>
+</div>
+
+<!-- Now Spinning player strip -->
+<div id="now-spinning" role="region" aria-label="Now spinning" aria-hidden="true">
+  <div class="ns-art"><div class="ns-vinyl"></div><img class="ns-cover" src="" alt=""></div>
+  <div class="ns-info">
+    <div class="ns-label">&#9654; NOW SPINNING</div>
+    <div class="ns-title"></div>
+  </div>
+  <div class="ns-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <button type="button" class="ns-skip" data-dir="-1" aria-label="Previous album">&#9664;</button>
+  <button type="button" class="ns-skip" data-dir="1" aria-label="Next album">&#9654;</button>
+  <a class="ns-btn ns-play" href="#" target="_blank" rel="noopener">PLAY ON SUNO</a>
+  <a class="ns-btn ns-yt" href="https://www.youtube.com/@ToastyBonesMusic" target="_blank" rel="noopener">YOUTUBE</a>
+  <button type="button" class="ns-close" aria-label="Close player">&#10005;</button>
 </div>
 
 <!-- Merch Ad Section -->
@@ -2092,20 +2169,85 @@
   initAlbumCarousel(document.getElementById('albumCarousel'), document.getElementById('albumPrev'), document.getElementById('albumNext'));
   initAlbumCarousel(document.getElementById('sideCarousel'), document.getElementById('sidePrev'), document.getElementById('sideNext'));
 
-  // ============ CHANNEL CHANGE ON ALBUM CLICK ============
+  // ============ NOW SPINNING PLAYER + SURPRISE ME (2026-12-08) ============
+  // Click a card: first click centers it, click the centered card to load it into the player strip.
+  // The strip's PLAY button does the channel-change flash and opens Suno.
   const channelEl = document.getElementById('channel-change');
+  const strip = document.getElementById('now-spinning');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sq = (sel) => strip.querySelector(sel);
+  let nowWrap = null;
+
+  const wrapsOf = (car) => Array.from(car.querySelectorAll('.album-card-wrap'));
+  const carOf = (w) => w.closest('.album-carousel');
+  function centerCard(w, smooth) {
+    const car = carOf(w), cr = car.getBoundingClientRect(), r = w.getBoundingClientRect();
+    car.scrollBy({ left: (r.left + r.width / 2) - (cr.left + cr.width / 2), behavior: smooth && !reduceMotion ? 'smooth' : 'instant' });
+  }
+  function showInPlayer(w) {
+    nowWrap = w;
+    const a = w.querySelector('.album-link'), img = w.querySelector('img');
+    sq('.ns-cover').src = img.getAttribute('src');
+    sq('.ns-cover').alt = img.alt;
+    sq('.ns-title').textContent = img.alt;
+    sq('.ns-play').href = a.href;
+    strip.style.setProperty('--glow', getComputedStyle(w).getPropertyValue('--glow').trim() || '#ffc23d');
+    strip.classList.add('open');
+    strip.setAttribute('aria-hidden', 'false');
+  }
+  function closePlayer() { strip.classList.remove('open'); strip.setAttribute('aria-hidden', 'true'); }
+
   document.querySelectorAll('.album-link').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      const href = link.getAttribute('href');
-      channelEl.classList.remove('active');
-      void channelEl.offsetWidth;
-      channelEl.classList.add('active');
-      setTimeout(() => {
-        window.open(href, '_blank');
-        channelEl.classList.remove('active');
-      }, 380);
+      const w = link.closest('.album-card-wrap');
+      const face = w.querySelector('.coverflow-face');
+      if (face && !face.classList.contains('is-focused')) { centerCard(w, true); return; }
+      showInPlayer(w);
     });
+  });
+  strip.querySelectorAll('.ns-skip').forEach(btn => btn.addEventListener('click', () => {
+    if (!nowWrap) return;
+    const ws = wrapsOf(carOf(nowWrap)), i = ws.indexOf(nowWrap);
+    const next = ws[(i + parseInt(btn.dataset.dir, 10) + ws.length) % ws.length];
+    centerCard(next, true); showInPlayer(next);
+  }));
+  sq('.ns-close').addEventListener('click', closePlayer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayer(); });
+  sq('.ns-play').addEventListener('click', (e) => {
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    channelEl.classList.remove('active');
+    void channelEl.offsetWidth;
+    channelEl.classList.add('active');
+    setTimeout(() => { window.open(href, '_blank', 'noopener'); channelEl.classList.remove('active'); }, 380);
+  });
+
+  // Surprise me: spin through the cards like a slot machine, slow down, land on a random album, load it
+  document.querySelectorAll('.album-carousel').forEach(car => {
+    const box = car.parentElement;
+    if (!box) return;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pro-shuffle'; btn.textContent = '\u{1F3B2} SURPRISE ME';
+    btn.addEventListener('click', () => {
+      const ws = wrapsOf(car), n = ws.length;
+      if (n < 2) return;
+      let idx = ws.findIndex(w => w.querySelector('.coverflow-face.is-focused'));
+      if (idx < 0) idx = 0;
+      let target;
+      do { target = Math.floor(Math.random() * n); } while (target === idx);
+      if (reduceMotion) { centerCard(ws[target], false); showInPlayer(ws[target]); return; }
+      const steps = 14 + ((((target - idx - 14) % n) + n) % n);
+      let i = 0;
+      btn.disabled = true;
+      (function tick() {
+        idx = (idx + 1) % n; i++;
+        centerCard(ws[idx], false);
+        if (i < steps) setTimeout(tick, 45 + Math.pow(i / steps, 3) * 260);
+        else setTimeout(() => { btn.disabled = false; showInPlayer(ws[idx]); }, 400);
+      })();
+    });
+    box.appendChild(btn);
   });
 
   // ============ RANDOM GLITCH BURSTS ============

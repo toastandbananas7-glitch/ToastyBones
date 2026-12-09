@@ -165,29 +165,6 @@
     }
   }
 
-  // ---- hover player: the carousel scroller clips it (and card animations offset "fixed" children), so on hover the
-  // player element is moved up to <body> and floated above the card. The site's own show/hide code keeps working
-  // because it holds a reference to the element, not its position.
-  function placePreview(w) {
-    var pv = w.__pv || w.querySelector('.spotify-preview'), f = w.querySelector('.coverflow-face');
-    if (!pv || !f) return;
-    w.__pv = pv; pv.__wrap = w;
-    if (pv.parentElement !== document.body) document.body.appendChild(pv);
-    var r = f.getBoundingClientRect();
-    pv.style.position = 'fixed';
-    pv.style.bottom = 'auto';
-    pv.style.left = Math.round(r.left + r.width / 2) + 'px';
-    var top = r.top - (pv.offsetHeight || 160) - 12;
-    pv.style.top = Math.round(Math.max(8, top)) + 'px';
-  }
-  document.addEventListener('mouseover', function (e) {
-    var w = e.target.closest && e.target.closest('.album-carousel .album-card-wrap');
-    if (w) placePreview(w);
-  }, true);
-  window.addEventListener('scroll', function () {
-    document.querySelectorAll('body > .spotify-preview.visible').forEach(function (pv) { if (pv.__wrap) placePreview(pv.__wrap); });
-  }, { passive: true });
-
   function start() { document.querySelectorAll('.album-carousel').forEach(setup); }
   if (document.readyState === 'complete') setTimeout(start, 400);
   else window.addEventListener('load', function () { setTimeout(start, 400); });
