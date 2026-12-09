@@ -302,9 +302,11 @@
       ☁️ <span style="color:#00cfff">Bouncy Clouds</span> → mega-jump boost (some drift!)<br>
       🧲 <span style="color:#ffb700">Magnet</span> → sucks in bones for 8 seconds!<br>
       🥄 <span style="color:#e0e0e0">Spoon</span> → eat beans for +4m instead of knockback!<br>
+      💿 <span style="color:#ffd23d">Golden Vinyl</span> → <strong style="color:#19f0ff">ALBUM WARP!</strong> Blasts you through a whole album!<br>
       🫘 Evil Beans = knockback!<br><br>
       <strong style="color:#888">SPACE/W/↑ jump &nbsp; A/D/← → move &nbsp; R restart</strong>
     </div>
+    <div id="best-line" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.15rem;letter-spacing:2px;margin-bottom:10px;"></div>
     <button class="ov-btn" id="btn-start">▶ JUMP IN</button>
   </div>
 
@@ -314,6 +316,7 @@
     <div class="score-big" id="go-score">0</div>
     <div class="score-lbl">METERS CLIMBED</div>
     <div class="go-sum" id="go-sum"></div>
+    <div id="go-best" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.2rem;letter-spacing:2px;margin-bottom:12px;"></div>
     <button class="ov-btn g" id="btn-retry" style="margin-bottom:10px;">↺ TRY AGAIN</button>
     <a href="https://toastybones.com" style="color:#2a2a2a;font-size:0.72rem;letter-spacing:2px;text-decoration:none;">← RETURN TO BASE</a>
   </div>
@@ -324,6 +327,7 @@
     <div class="score-big" id="win-score">0</div>
     <div class="score-lbl">METERS CLIMBED</div>
     <div class="go-sum">All 29 ToastyBones albums unlocked.<br>You are dangerously obsessed. Respect.</div>
+    <div id="win-best" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.2rem;letter-spacing:2px;margin-bottom:12px;"></div>
     <button class="ov-btn" id="btn-winretry" style="margin-bottom:10px;">↺ PLAY AGAIN</button>
     <a href="https://toastybones.com" style="color:#2a2a2a;font-size:0.72rem;letter-spacing:2px;text-decoration:none;">← RETURN TO BASE</a>
   </div>
@@ -525,6 +529,9 @@ function resumeGame() {
 }
 
 pauseBtn.addEventListener('click', pauseGame);
+// Don't die while the tab is in the background
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+window.addEventListener('blur', pauseGame);
 document.getElementById('btn-resume').addEventListener('click', resumeGame);
 
 document.addEventListener('keydown', e => {
@@ -590,6 +597,45 @@ let airJumps = 0;       // banked double jumps
 let rockets  = 0;       // banked rocket boosts
 let rocketActive = false, rocketTimer = 0;
 let jumpPressed = false, jumpHeld = false;
+let coyote = 0, jumpBuf = 0;           // forgiving jump timing
+const COYOTE_FRAMES = 6, BUFFER_FRAMES = 6;
+
+// Album Warp (golden vinyl)
+let warpActive = false, warpTarget = 0, warpStartH = 0, warpFrames = 0, warpName = '';
+let vinylPity = 0;                      // collectibles since the last vinyl spawned
+let particles = [], warpCovers = [];
+let shake = 0;
+let toastTimers = [];
+const ALBUM_IMG = ALBUMS.map(a => { const im = new Image(); im.src = a.img; return im; });
+
+// Best score (this browser only)
+const BEST_KEY = 'toastyjump.best';
+function loadBest() {
+  try { const b = JSON.parse(localStorage.getItem(BEST_KEY)); if (b && b.h >= 0) return b; } catch(e) {}
+  return { h: 0, a: 0 };
+}
+function saveBest() {
+  const b = loadBest();
+  const h = Math.floor(height);
+  const isNew = h > b.h;
+  try { localStorage.setItem(BEST_KEY, JSON.stringify({ h: Math.max(b.h, h), a: Math.max(b.a, unlockedCount) })); } catch(e) {}
+  return isNew;
+}
+function bestText() {
+  const b = loadBest();
+  return b.h > 0 ? `BEST: ${b.h}m · ${b.a} albums` : '';
+}
+function showBestOnStart() { document.getElementById('best-line').textContent = bestText(); }
+
+// Particles (dust, sparkles, comet sparks) live in world space so they scroll with the level
+function spawnParts(x, y, n, color, spd, life, grav) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = Math.random() * spd;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - spd * 0.3,
+      life: life * (0.6 + Math.random() * 0.6), max: life, c: color, s: 1.5 + Math.random() * 2.5, g: grav || 0 });
+  }
+  if (particles.length > 260) particles.splice(0, particles.length - 260);
+}
 
 // Bone/bread bank
 let boneBank  = 0;  // raw bones collected this run
@@ -784,17 +830,21 @@ function generateUp() {
     // Collectible — floats freely in the open space of the gap, not hugging the platform
     if (Math.random() < 0.68) {
       // Magnet: rare, only appears after 100m, more common mid-game
-      const isMagnet = height > 100 && Math.random() < 0.05;
+      vinylPity++;
+      // Golden vinyl: rare, never early; a pity timer keeps long dry spells from happening
+      const isVinyl = height > 120 && (Math.random() < 0.006 || vinylPity > 420);
+      if (isVinyl) vinylPity = 0;
+      const isMagnet = !isVinyl && height > 100 && Math.random() < 0.05;
       // Spoon: rare, only appears after 60m (once beans are common), lets you eat beans for points
-      const isSpoon = !isMagnet && height > 60 && Math.random() < 0.05;
-      const bread = !isMagnet && !isSpoon && Math.random() < 0.18;
+      const isSpoon = !isVinyl && !isMagnet && height > 60 && Math.random() < 0.05;
+      const bread = !isVinyl && !isMagnet && !isSpoon && Math.random() < 0.18;
       // Float height: anywhere from just above this platform to near the next one up,
       // so it sits out in open air rather than glued to the platform surface
       const floatY = y - (gap * 0.3) - 12 - Math.random() * (gap * 0.35);
       collectibles.push({
         x: margin + Math.random() * (W - margin * 2),
         y: floatY,
-        type: isMagnet ? 'magnet' : isSpoon ? 'spoon' : bread ? "note" : "bone",
+        type: isVinyl ? 'vinyl' : isMagnet ? 'magnet' : isSpoon ? 'spoon' : bread ? "note" : "bone",
         collected: false, popFrame: -1,
         bob: Math.random() * Math.PI * 2
       });
@@ -807,6 +857,7 @@ function scrollDown(dy) {
   platforms.forEach(p   => p.y += dy);
   collectibles.forEach(c => c.y += dy);
   beans.forEach(b        => b.y += dy);
+  particles.forEach(q    => q.y += dy);
   genFrontier += dy;
   peakY       += dy;
   startY      += dy;
@@ -819,7 +870,7 @@ function spawnBean() {
   const fromLeft = Math.random() < 0.5;
   const spd = (1.25 + height / 800) * (fromLeft ? 1 : -1);
   beans.push({
-    x: fromLeft ? -52 : W + 10,
+    x: fromLeft ? -100 : W + 60,
     y: H * 0.12 + Math.random() * H * 0.65,
     w: 40, h: 34, vx: spd, hit: false
   });
@@ -856,6 +907,13 @@ function updatePowerupHUD() {
     el.className = 'pu-icon';
     el.style.borderColor = '#c0c0c0'; el.style.color = '#e0e0e0';
     el.textContent = '🥄';
+    row.appendChild(el);
+  }
+  if (warpActive) {
+    const el = document.createElement('span');
+    el.className = 'pu-icon';
+    el.style.borderColor = '#19f0ff'; el.style.color = '#19f0ff';
+    el.textContent = '💿 WARP';
     row.appendChild(el);
   }
   // Bone progress hint
@@ -897,6 +955,78 @@ function showBigRocketFlash() {
   setTimeout(() => el.remove(), 1800);
 }
 
+function showWarpFlash(sub) {
+  const el = document.createElement('div');
+  el.style.cssText = `
+    position:absolute; inset:0; z-index:400; pointer-events:none;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:8px;
+    animation: rktflash 0.7s ease-out forwards;
+  `;
+  el.innerHTML = `
+    <div style="font-family:'VT323',monospace;font-size:clamp(2.6rem,9vw,4.4rem);color:#19f0ff;
+      text-shadow:0 0 30px #19f0ff,0 0 70px rgba(25,240,255,0.5);letter-spacing:4px;">
+      💿 ALBUM WARP! 💿
+    </div>
+    <div style="font-family:'VT323',monospace;font-size:1.15rem;color:#ffd23d;letter-spacing:2px;">
+      ${sub}
+    </div>
+  `;
+  if (!document.getElementById('rkt-style')) {
+    const s = document.createElement('style');
+    s.id = 'rkt-style';
+    s.textContent = '@keyframes rktflash{0%{opacity:0;transform:scale(0.8)}20%{opacity:1;transform:scale(1.05)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}';
+    document.head.appendChild(s);
+  }
+  document.querySelector('.game-wrapper').appendChild(el);
+  setTimeout(() => el.remove(), 1900);
+}
+
+function startWarp() {
+  const last = ALBUMS.length - 1;
+  const idx = Math.min(unlockedCount + 1, last);
+  warpTarget = Math.max(ALBUMS[idx].pts + (idx < last ? 4 : 0), height + 120);
+  warpStartH = height;
+  warpName = ALBUMS[idx].name;
+  warpFrames = 0;
+  warpActive = true;
+  rocketActive = false;
+  pknock = false; pinv = 0;
+  shake = 14;
+  spawnParts(px + PW/2, py + PH/2, 30, '#19f0ff', 6, 40, 0);
+  showWarpFlash('→ ' + warpName);
+  updatePowerupHUD();
+}
+
+function updateWarp() {
+  warpFrames++;
+  const remaining = (warpTarget - height) * PX_PER_METER;
+  if (remaining <= 6 || height >= warpTarget) { endWarp(); return; }
+  const spd = Math.min(70, warpFrames * 3.5, Math.max(9, remaining * 0.1));
+  pvy = -spd; onGround = false;
+  shake = Math.max(shake, 3);
+  // comet sparks
+  spawnParts(px + PW/2, py + PH, 3, Math.random() < 0.5 ? '#19f0ff' : '#ffffff', 2.5, 22, 0);
+  // album covers streaking past
+  if (warpFrames % 5 === 0) {
+    warpCovers.push({ x: Math.random() * (W - 50), y: -70, vy: 20 + Math.random() * 12,
+      size: 38 + Math.random() * 34, rot: (Math.random() - 0.5) * 0.8,
+      img: ALBUM_IMG[Math.floor(Math.random() * ALBUM_IMG.length)] });
+  }
+}
+
+function endWarp() {
+  warpActive = false;
+  // landing pad right under the skull, plus a gentle fall
+  platforms.push({ x: px + PW/2 - 70, y: py + PH + 6, w: 140, h: PLATH, flash: 14 });
+  pvy = 1; pinv = 100;
+  slowFallActive = true; slowFallTimer = 150;
+  shake = 10;
+  spawnParts(px + PW/2, py + PH, 24, '#ffd23d', 5, 34, 0.1);
+  showWarn('💿 TOUCHDOWN! ' + warpName, 1400);
+  updatePowerupHUD();
+}
+
 // Center-screen popup for powerup pickups, bean attacks, bouncy clouds, etc.
 // Pops in big at center, holds briefly, then drifts upward and fades.
 let powerupPopupTimer = null;
@@ -926,6 +1056,8 @@ function initGame() {
   magnetActive=false; magnetTimer=0;
   slowFallActive=false; slowFallTimer=0;
   spoonActive=false; spoonTimer=0;
+  warpActive=false; warpCovers=[]; particles=[]; vinylPity=0; shake=0; coyote=0; jumpBuf=0;
+  toastTimers.forEach(clearTimeout); toastTimers=[];
   jumpPressed=false;
   keys.left=keys.right=keys.jump=false;
   resize();
@@ -980,12 +1112,16 @@ function endGame() {
     :unlockedCount>=7 ?'NOT BAD'
     :'GAME OVER';
   document.getElementById('go-title').textContent=t;
+  const nb = saveBest();
+  document.getElementById('go-best').textContent = (nb ? '★ NEW BEST! ★  ' : '') + bestText();
 }
 
 function winGame() {
   running=false; stopBGM();
   document.getElementById('scr-win').classList.remove('hidden');
   document.getElementById('win-score').textContent = Math.floor(height);
+  const nb = saveBest();
+  document.getElementById('win-best').textContent = (nb ? '★ NEW BEST! ★  ' : '') + bestText();
 }
 
 // ================================================================
@@ -1009,17 +1145,18 @@ function checkUnlocks() {
     void toast.offsetWidth;
     toast.classList.add('center');
 
+    // Back-to-back unlocks (Album Warp) must not inherit the previous toast's timers
+    toastTimers.forEach(clearTimeout);
     // After a beat at center, slide down into the corner badge
-    setTimeout(() => {
+    toastTimers = [setTimeout(() => {
       toast.classList.remove('center');
       toast.classList.add('corner');
-    }, 1100);
-
+    }, 1100),
     // Then fade out from the corner
     setTimeout(() => {
       toast.classList.add('fadeout');
-      if (unlockedCount >= ALBUMS.length) setTimeout(winGame, 300);
-    }, 2600);
+    }, 2600)];
+    if (unlockedCount >= ALBUMS.length) toastTimers.push(setTimeout(winGame, 2900));
   }
 }
 
@@ -1069,6 +1206,8 @@ function loop() {
 // UPDATE
 // ================================================================
 function update() {
+  if (warpActive) updateWarp();
+
   // ---- HORIZONTAL ----
   if (!pknock) {
     if      (keys.left)  pvx = -SPEED;
@@ -1079,21 +1218,25 @@ function update() {
     if (--pknockT <= 0) pknock = false;
   }
 
-  // ---- JUMP / DOUBLE JUMP / ROCKET ----
-  if (jumpPressed) {
-    if (onGround) {
-      pvy = JUMP; onGround = false;
-    } else if (airJumps > 0) {
+  // ---- JUMP / DOUBLE JUMP (coyote time + jump buffer) ----
+  if (jumpPressed) jumpBuf = BUFFER_FRAMES; else if (jumpBuf > 0) jumpBuf--;
+  if (onGround) coyote = COYOTE_FRAMES; else if (coyote > 0) coyote--;
+  if (!warpActive) {
+    if (jumpBuf > 0 && (onGround || coyote > 0)) {
+      pvy = JUMP; onGround = false; coyote = 0; jumpBuf = 0;
+      spawnParts(px + PW/2, py + PH, 6, '#6fbf6f', 2, 18, 0.05);
+    } else if (jumpPressed && !onGround && airJumps > 0) {
       // Use a double jump
-      airJumps--;
+      airJumps--; jumpBuf = 0;
       pvy = JUMP * 0.85;
+      spawnParts(px + PW/2, py + PH, 10, '#00cfff', 3, 22, 0);
       updatePowerupHUD();
       showWarn('💨 DOUBLE JUMP!', 800);
     }
   }
 
   // ---- ROCKET BOOST (auto-runs full duration once activated) ----
-  if (rocketActive) {
+  if (rocketActive && !warpActive) {
     pvy += ROCKET_VY;
     if (pvy < -14) pvy = -14;
     rocketTimer--;
@@ -1108,7 +1251,7 @@ function update() {
   }
 
   // ---- GRAVITY ----
-  if (!rocketActive) {
+  if (!rocketActive && !warpActive) {
     const gravMult = slowFallActive ? 0.38 : 1.0;
     pvy += (pvy < 0 ? GRAV_UP : GRAV_DOWN) * gravMult;
     const maxFall = slowFallActive ? 1.2 : 3.2;
@@ -1135,17 +1278,20 @@ function update() {
 
   // ---- PLATFORM LANDING ----
   onGround = false;
-  if (pvy > 0) {
+  if (pvy > 0 && !warpActive) {
     for (const p of platforms) {
       const feet     = py + PH;
       const prevFeet = feet - pvy;
       if (px+PW > p.x && px < p.x+p.w && feet >= p.y && prevFeet <= p.y+4) {
         py = p.y - PH;
+        const impact = pvy;
         onGround = true;
+        if (impact > 1.6) spawnParts(px + PW/2, p.y, Math.round(impact * 2), p.bouncy ? '#00efff' : '#7fd67f', 2.2, 20, 0.06);
         p.flash = 6;
         rocketActive = false;
         if (p.bouncy) {
           pvy = JUMP * 1.55; // mega bounce!
+          shake = Math.max(shake, 4);
           onGround = false;
           p.flash = 18;
           showWarn('🌀 BOUNCY CLOUD! ☁️', 700);
@@ -1178,7 +1324,7 @@ function update() {
   // ---- CULL ----
   platforms    = platforms.filter(p => p.y < H + 80);
   collectibles = collectibles.filter(c => c.y < H + 80 || c.popFrame >= 0);
-  beans        = beans.filter(b => (b.x > -80 && b.x < W+80) && (!b.eaten || frame - b.eatenFrame < 20));
+  beans        = beans.filter(b => (b.x > -160 && b.x < W+160) && (!b.eaten || frame - b.eatenFrame < 20));
 
   if (pinv > 0) pinv--;
 
@@ -1224,11 +1370,14 @@ function update() {
 
   // ---- COLLECTIBLES ----
   collectibles.forEach(c => {
-    if (c.collected) return;
+    if (c.collected || warpActive) return;
     const cy = c.y + Math.sin(frame*0.07+c.bob)*4;
     if (px+PW > c.x-10 && px < c.x+10 && py+PH > cy-10 && py < cy+10) {
       c.collected = true; c.popFrame = frame;
-      if (c.type === 'bone') {
+      spawnParts(c.x, cy, c.type==='bone' ? 6 : 12, c.type==='vinyl' ? '#ffd23d' : c.type==='note' ? '#00cfff' : c.type==='magnet' ? '#ffb700' : '#e8e4b8', 2.5, 22, 0);
+      if (c.type === 'vinyl') {
+        startWarp();
+      } else if (c.type === 'bone') {
         boneBank++;
         document.getElementById('hud-bones').textContent = boneBank;
         // Check double jump threshold
@@ -1245,6 +1394,7 @@ function update() {
           // AUTO-FIRE rocket immediately!
           rocketActive = true;
           rocketTimer  = ROCKET_DUR;
+          shake = Math.max(shake, 6);
           pvy = Math.min(pvy, -4); // give initial kick upward
           showBigRocketFlash();
         }
@@ -1282,7 +1432,15 @@ function update() {
   }
   beans.forEach(b => {
     b.x += b.vx;
-    if (!b.hit && pinv <= 0) {
+    if (!b.hit && warpActive) {
+      // Comet smash: the skull is a wrecking ball while warping (also catches the swept path)
+      if (px+PW > b.x && px < b.x+b.w && py+PH > b.y && py-90 < b.y+b.h) {
+        b.hit = true; b.eaten = true; b.eatenFrame = frame; b.eatIcon = '💥';
+        height += 4;
+        spawnParts(b.x + b.w/2, b.y + b.h/2, 14, '#ff9a3d', 5, 26, 0.05);
+        updateMilestones();
+      }
+    } else if (!b.hit && pinv <= 0) {
       if (px+PW-4 > b.x && px+4 < b.x+b.w && py+PH-4 > b.y && py+4 < b.y+b.h) {
         b.hit = true;
         if (spoonActive) {
@@ -1296,11 +1454,25 @@ function update() {
           pvy   = KNOCK_VY;
           pvx   = b.vx > 0 ? KNOCK_VX : -KNOCK_VX;
           pknock=true; pknockT=22; pinv=65;
+          shake = Math.max(shake, 8);
           showWarn('🫘 BEAN ATTACK!', 1000);
         }
       }
     }
   });
+
+  // ---- PARTICLES / WARP COVERS ----
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const q = particles[i];
+    q.x += q.vx; q.y += q.vy; q.vy += q.g;
+    if (--q.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = warpCovers.length - 1; i >= 0; i--) {
+    const cv = warpCovers[i];
+    cv.y += cv.vy;
+    if (cv.y > H + 90 || (!warpActive && cv.y > H * 0.2 && warpCovers.length > 40)) warpCovers.splice(i, 1);
+  }
+  if (!warpActive && warpCovers.length) warpCovers = warpCovers.filter(cv => cv.y < H + 90);
 
   if (py > H + 80) endGame();
 }
@@ -1379,7 +1551,34 @@ function drawBackground() {
 }
 
 function draw() {
+  ctx.save();
+  if (shake > 0.3) { ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake); shake *= 0.9; } else shake = 0;
   drawBackground();
+
+  // Album Warp backdrop: speed streaks + album covers rushing past
+  if (warpActive || warpCovers.length) {
+    if (warpActive) {
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 28; i++) {
+        const sx = (i * 97 + 13) % W;
+        const sy = ((frame * 58 + i * 173) % (H + 200)) - 100;
+        const len = 70 + (i % 5) * 28;
+        ctx.strokeStyle = `rgba(${i%3===0?'255,210,61':'25,240,255'},${0.18 + (i%4)*0.07})`;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + len); ctx.stroke();
+      }
+      ctx.lineWidth = 1;
+    }
+    warpCovers.forEach(cv => {
+      if (!cv.img.complete || !cv.img.naturalWidth) return;
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.translate(cv.x + cv.size/2, cv.y + cv.size/2);
+      ctx.rotate(cv.rot);
+      ctx.drawImage(cv.img, -cv.size/2, -cv.size/2, cv.size, cv.size);
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+  }
 
   // Rocket particle trail
   if (rocketActive) {
@@ -1429,10 +1628,10 @@ function draw() {
       const age = frame - c.popFrame;
       if (age < 26) {
         ctx.globalAlpha = 1 - age/26;
-        ctx.fillStyle = c.type==='note' ? '#00cfff' : c.type==='magnet' ? '#ffb700' : c.type==='spoon' ? '#e0e0e0' : '#d4cfa8';
+        ctx.fillStyle = c.type==='vinyl' ? '#ffd23d' : c.type==='note' ? '#00cfff' : c.type==='magnet' ? '#ffb700' : c.type==='spoon' ? '#e0e0e0' : '#d4cfa8';
         ctx.font = 'bold 13px VT323';
         ctx.textAlign = 'center';
-        const label = c.type==='note' ? '👖 SLOW FALL' : c.type==='magnet' ? '🧲 MAGNET!' : c.type==='spoon' ? '🥄 SPOON!' : '+🦴';
+        const label = c.type==='vinyl' ? '💿 ALBUM WARP!' : c.type==='note' ? '👖 SLOW FALL' : c.type==='magnet' ? '🧲 MAGNET!' : c.type==='spoon' ? '🥄 SPOON!' : '+🦴';
         ctx.fillText(label, c.x, c.y - age*1.8);
         ctx.globalAlpha=1; ctx.textAlign='left';
       }
@@ -1441,7 +1640,8 @@ function draw() {
     if (c.collected) return;
     const cy = c.y + Math.sin(frame*0.07+c.bob)*4;
     if (cy < -20 || cy > H+20) return;
-    if (c.type==='bone') drawBone(c.x, cy);
+    if (c.type==='vinyl') drawVinyl(c.x, cy);
+    else if (c.type==='bone') drawBone(c.x, cy);
     else if (c.type==='note') drawNote(c.x, cy);
     else if (c.type==='magnet') drawMagnet(c.x, cy);
     else if (c.type==='spoon') drawSpoon(c.x, cy);
@@ -1459,13 +1659,51 @@ function draw() {
       ctx.font = `${40 * (1 - t * 0.7)}px serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('🥄', b.x + b.w/2, b.y + b.h/2 - t * 14);
+      ctx.fillText(b.eatIcon || '🥄', b.x + b.w/2, b.y + b.h/2 - t * 14);
       ctx.globalAlpha = 1;
       ctx.restore();
       return;
     }
     drawEmojiBean(b.x, b.y, b.w, b.h);
+    // Telegraph: a pulsing "!" at the screen edge before the bean flies in
+    if (b.x + b.w < 0 || b.x > W) {
+      const left = b.x + b.w < 0;
+      const pulse = 0.65 + Math.sin(frame * 0.4) * 0.35;
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#ff3355';
+      ctx.shadowBlur = 12; ctx.shadowColor = '#ff3355';
+      ctx.font = 'bold 30px VT323';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(left ? '!▶' : '◀!', left ? 22 : W - 22, b.y + b.h/2);
+      ctx.restore();
+    }
   });
+
+  // Particles
+  particles.forEach(q => {
+    ctx.globalAlpha = Math.max(0, q.life / q.max);
+    ctx.fillStyle = q.c;
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Warp comet: glowing tail and halo behind the skull
+  if (warpActive) {
+    const cx = px + PW/2, cy2 = py + PH/2;
+    const tail = ctx.createLinearGradient(cx, cy2, cx, cy2 + 230);
+    tail.addColorStop(0, 'rgba(25,240,255,0.75)');
+    tail.addColorStop(0.5, 'rgba(25,240,255,0.25)');
+    tail.addColorStop(1, 'rgba(25,240,255,0)');
+    ctx.fillStyle = tail;
+    ctx.beginPath(); ctx.moveTo(cx - 17, cy2); ctx.lineTo(cx + 17, cy2); ctx.lineTo(cx + 3, cy2 + 230); ctx.lineTo(cx - 3, cy2 + 230); ctx.closePath(); ctx.fill();
+    const halo = ctx.createRadialGradient(cx, cy2, 4, cx, cy2, 50);
+    halo.addColorStop(0, 'rgba(255,255,255,0.85)');
+    halo.addColorStop(0.35, 'rgba(25,240,255,0.5)');
+    halo.addColorStop(1, 'rgba(25,240,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, cy2, 50, 0, Math.PI*2); ctx.fill();
+  }
 
   // Player
   drawSkull(px, py, pinv);
@@ -1489,8 +1727,8 @@ function draw() {
     drawPants(px + PW/2, py + PH + 4, frame);
   }
 
-  // Next album hint
-  if (unlockedCount < ALBUMS.length) {
+  // Next album hint (hidden during a warp, which has its own bar)
+  if (!warpActive && unlockedCount < ALBUMS.length) {
     const next = ALBUMS[unlockedCount];
     const pct  = height / next.pts;
     if (pct > 0.78) {
@@ -1502,6 +1740,23 @@ function draw() {
       ctx.textAlign = 'left';
       ctx.globalAlpha = 1;
     }
+  }
+  ctx.restore();
+
+  // Warp HUD: cyan edge glow and a progress bar toward the target album
+  if (warpActive) {
+    const vg = ctx.createRadialGradient(W/2, H/2, H*0.3, W/2, H/2, H*0.85);
+    vg.addColorStop(0, 'rgba(25,240,255,0)');
+    vg.addColorStop(1, 'rgba(25,240,255,0.28)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    const pct = Math.max(0, Math.min(1, (height - warpStartH) / (warpTarget - warpStartH)));
+    const bw = Math.min(260, W * 0.6), bx = (W - bw) / 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx, 40, bw, 8);
+    ctx.fillStyle = '#19f0ff'; ctx.shadowBlur = 10; ctx.shadowColor = '#19f0ff';
+    ctx.fillRect(bx, 40, bw * pct, 8); ctx.shadowBlur = 0;
+    ctx.font = '16px VT323'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23d';
+    ctx.fillText('WARPING → ' + warpName, W/2, 34);
+    ctx.textAlign = 'left';
   }
 }
 
@@ -1524,7 +1779,7 @@ function drawSkull(sx, sy, inv) {
   ctx.ellipse( 3.5,-2.5,3,3.5,0,0,Math.PI*2);
   ctx.fill();
   // Eye glow changes when rocket active
-  ctx.fillStyle = rocketActive ? 'rgba(255,80,0,0.9)' : 'rgba(0,255,65,0.7)';
+  ctx.fillStyle = warpActive ? 'rgba(25,240,255,1)' : rocketActive ? 'rgba(255,80,0,0.9)' : 'rgba(0,255,65,0.7)';
   ctx.beginPath();
   ctx.ellipse(-3.5,-2.5,1.3,1.3,0,0,Math.PI*2);
   ctx.ellipse( 3.5,-2.5,1.3,1.3,0,0,Math.PI*2);
@@ -1536,6 +1791,29 @@ function drawSkull(sx, sy, inv) {
   ctx.fill();
   ctx.fillStyle='#bbb';
   [-5,-1.5,2].forEach(tx => ctx.fillRect(tx,5.5,3,4));
+  ctx.restore();
+}
+
+// Golden vinyl record: spins, glints, pulses
+function drawVinyl(bx, by) {
+  ctx.save();
+  ctx.translate(bx, by);
+  const pulse = 1 + Math.sin(frame * 0.12) * 0.1;
+  ctx.scale(pulse, pulse);
+  ctx.shadowBlur = 18; ctx.shadowColor = '#ffd23d';
+  ctx.fillStyle = '#ffd23d';
+  ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(120,80,0,0.55)'; ctx.lineWidth = 1;
+  [10, 7.5].forEach(r => { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.stroke(); });
+  ctx.fillStyle = '#ff2e93';
+  ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#1a0f00';
+  ctx.beginPath(); ctx.arc(0, 0, 1.4, 0, Math.PI*2); ctx.fill();
+  // spinning glint
+  ctx.rotate(frame * 0.09);
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, 11, -0.5, 0.2); ctx.stroke();
   ctx.restore();
 }
 
@@ -1665,6 +1943,7 @@ function drawEmojiBean(tx, ty, tw, th) {
 // ================================================================
 resize();
 buildMilestones();
+showBestOnStart();
 </script>
 </body>
 </html>
