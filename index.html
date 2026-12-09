@@ -23,7 +23,7 @@
   <link rel="preload" href="tvstatic.jpg" as="image" type="image/jpeg">
 
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -33,6 +33,7 @@
         extend: {
           fontFamily: {
             tech: ['"Share Tech Mono"', 'monospace'],
+            bungee: ['"Bungee"', 'sans-serif'],
             orbitron: ['"Orbitron"', 'sans-serif'],
           },
           animation: {
@@ -197,20 +198,34 @@
       }
     }
 
+    /* ============ REBIRTH PALETTE ============ */
+    :root {
+      --toast: #ffc23d;
+      --ember: #ff7a2f;
+      --hot:   #ff2e93;
+      --volt:  #9d4dff;
+      --ice:   #19f0ff;
+    }
+
     /* ============ SECTION TITLES ============ */
     .section-title {
-      font-family: 'Orbitron', sans-serif;
-      font-weight: bold;
-      font-size: 2.25rem;
-      margin-bottom: 2.5rem;
+      font-family: 'Bungee', 'Orbitron', sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.7rem, 6.2vw, 2.9rem);
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      text-wrap: balance;
+      margin-bottom: 1rem;
       text-align: center;
       position: relative;
-      color: #fffb00;
-      text-shadow:
-        0 0 5px #fff, 0 0 10px #f0f, 0 0 20px #0ff,
-        -2px -2px 0 #000, 2px -2px 0 #000,
-        -2px  2px 0 #000, 2px  2px 0 #000;
-      animation: glitchHeader 1.2s infinite;
+      background: linear-gradient(100deg, var(--toast), var(--ember), var(--hot), var(--volt), var(--hot), var(--ember), var(--toast));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      filter: drop-shadow(0 3px 0 #1a0026) drop-shadow(0 0 14px rgba(255,46,147,0.55));
+      animation: titleSheen 7s linear infinite, glitchHeader 5s infinite;
     }
 
     .section-title::before,
@@ -219,36 +234,51 @@
       position: absolute;
       left: 0;
       width: 100%;
-      color: #ff00ff;
       background: transparent;
+      -webkit-text-fill-color: currentColor;
       overflow: hidden;
-      clip-path: inset(0 0 50% 0);
-      opacity: 0.8;
+      opacity: 0;
       pointer-events: none;
+      mix-blend-mode: screen;
     }
 
-    .section-title::before { top: -2px; animation: glitchHeaderBefore 1.2s infinite linear alternate-reverse; }
-    .section-title::after  { top: 2px;  animation: glitchHeaderAfter  1.2s infinite linear alternate-reverse; }
+    .section-title::before { color: var(--ice); top: -2px; clip-path: inset(0 0 50% 0); animation: glitchHeaderBefore 5s infinite linear; }
+    .section-title::after  { color: var(--hot); top: 2px;  clip-path: inset(50% 0 0 0); animation: glitchHeaderAfter  5s infinite linear; }
+
+    @keyframes titleSheen { to { background-position: -300% 0; } }
+
+    /* Neon rule under each header (inserted by script) */
+    .title-rule {
+      height: 4px;
+      width: 0;
+      max-width: 9rem;
+      margin: 0 auto 2.25rem;
+      border-radius: 4px;
+      background: linear-gradient(90deg, transparent, var(--ice), var(--hot), var(--toast), transparent);
+      box-shadow: 0 0 14px var(--hot), 0 0 28px rgba(157,77,255,0.6);
+      transition: width 0.9s cubic-bezier(0.22,1,0.36,1) 0.15s;
+    }
+    .title-rule.in { width: 9rem; }
 
     /* ============ GLITCH HOVER ============ */
     .glitch-hover {
       position: relative;
-      color: #fffb00;
+      color: var(--toast);
       font-weight: bold;
       white-space: normal;
       word-break: break-word;
       text-align: center;
-      text-shadow: 0 0 6px #ff00ff, 0 0 12px #00ffff, 0 0 2px #000;
+      text-shadow: 0 0 6px var(--hot), 0 0 12px var(--ice), 0 0 2px #000;
     }
 
     .glitch-text {
       position: relative;
-      color: #fffb00;
+      color: var(--toast);
       font-weight: bold;
       white-space: normal;
       word-break: break-word;
       text-align: center;
-      text-shadow: 0 0 6px #ff00ff, 0 0 12px #00ffff, 0 0 2px #000;
+      text-shadow: 0 0 6px var(--hot), 0 0 12px var(--ice), 0 0 2px #000;
     }
 
     .glitch-hover::before,
@@ -300,24 +330,25 @@
 
     /* ============ KEYFRAMES ============ */
     @keyframes glitchHeader {
-      0%   { transform: translate(0); }
-      20%  { transform: translate(-1px, 1px); }
-      40%  { transform: translate(1px, -1px); }
-      60%  { transform: translate(-2px, 2px); }
-      80%  { transform: translate(2px, -2px); }
-      100% { transform: translate(0); }
+      0%, 90%, 100% { transform: translate(0); }
+      92%  { transform: translate(-3px, 1px) skewX(-3deg); }
+      94%  { transform: translate(3px, -1px) skewX(2deg); }
+      96%  { transform: translate(-2px, 2px); }
+      98%  { transform: translate(2px, -2px); }
     }
 
     @keyframes glitchHeaderBefore {
-      0%   { transform: translate(-2px,-2px); }
-      50%  { transform: translate(2px, 2px); }
-      100% { transform: translate(-1px, 1px); }
+      0%, 90%, 100% { opacity: 0; transform: translate(0); }
+      92%  { opacity: 0.9; transform: translate(-4px,-2px); }
+      95%  { opacity: 0.9; transform: translate(4px, 2px); }
+      98%  { opacity: 0.9; transform: translate(-2px, 1px); }
     }
 
     @keyframes glitchHeaderAfter {
-      0%   { transform: translate(2px, 2px); }
-      50%  { transform: translate(-2px,-2px); }
-      100% { transform: translate(1px, -1px); }
+      0%, 90%, 100% { opacity: 0; transform: translate(0); }
+      92%  { opacity: 0.9; transform: translate(4px, 2px); }
+      95%  { opacity: 0.9; transform: translate(-4px,-2px); }
+      98%  { opacity: 0.9; transform: translate(2px, -1px); }
     }
 
     @keyframes glitchTop {
@@ -568,31 +599,6 @@
       50%       { transform: scale(1.1); box-shadow: 0 0 20px rgba(255,0,128,1); }
     }
 
-    /* ============ SPOTIFY PREVIEW POPUP ============ */
-    .spotify-preview {
-      position: absolute;
-      bottom: calc(100% + 10px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: 260px;
-      background: #111;
-      border: 2px solid #1db954;
-      border-radius: 0.75rem;
-      overflow: hidden;
-      box-shadow: 0 0 20px rgba(29,185,84,0.4);
-      z-index: 500;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      transform: translateX(-50%) translateY(8px);
-    }
-
-    .spotify-preview.visible {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%) translateY(0);
-    }
-
     .album-card-wrap { position: relative; }
 
     /* ============ ALBUM CAROUSEL ============ */
@@ -627,9 +633,7 @@
 
     /* ============ ALBUM VINYL PEEK ============ */
     /* Note: no transform (scale/rotate) ever touches .coverflow-face — the
-       Spotify preview popup anchors to the untransformed .album-card-wrap
-       box, so resizing/rotating the visible cover would desync the popup
-       from the art. Focus is communicated with color/glow only. */
+       Focus is communicated with color/glow only. */
     .coverflow-face {
       width: 100%;
       position: relative;
@@ -638,14 +642,14 @@
     }
     .coverflow-face.is-focused {
       filter: saturate(1.05) brightness(1.05)
-              drop-shadow(0 0 10px rgba(255,251,0,0.75))
-              drop-shadow(0 0 22px rgba(255,251,0,0.35));
+              drop-shadow(0 0 10px rgba(255,194,61,0.8))
+              drop-shadow(0 0 24px rgba(255,46,147,0.5));
     }
     @keyframes albumFocusFlash {
       0%   { filter: brightness(2.2) saturate(1.6); }
       100% { filter: saturate(1.05) brightness(1.05)
-                     drop-shadow(0 0 10px rgba(255,251,0,0.75))
-                     drop-shadow(0 0 22px rgba(255,251,0,0.35)); }
+                     drop-shadow(0 0 10px rgba(255,194,61,0.8))
+                     drop-shadow(0 0 24px rgba(255,46,147,0.5)); }
     }
     .coverflow-face.focus-flicker {
       animation: albumFocusFlash 0.4s steps(3, end);
@@ -671,12 +675,12 @@
       width: 24%; height: 24%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: #fffb00;
-      box-shadow: 0 0 8px rgba(255,251,0,0.6);
+      background: var(--hot);
+      box-shadow: 0 0 8px rgba(255,46,147,0.7);
     }
     .coverflow-face.is-focused .vinyl-disc {
       animation-duration: 1.3s;
-      box-shadow: 0 0 18px rgba(255,251,0,0.4);
+      box-shadow: 0 0 18px rgba(255,46,147,0.5);
     }
     @keyframes vinylSpin {
       from { transform: rotate(0deg); }
@@ -698,15 +702,15 @@
       height: 2.75rem;
       border-radius: 9999px;
       background: rgba(0,0,0,0.6);
-      border: 2px solid #fffb00;
-      color: #fffb00;
+      border: 2px solid var(--toast);
+      color: var(--toast);
       font-size: 1.1rem;
       cursor: pointer;
       transition: border-color 0.2s, color 0.2s, background 0.2s;
     }
     .album-nav-btn:hover {
-      border-color: #ff00ff;
-      color: #ff00ff;
+      border-color: var(--ice);
+      color: var(--ice);
       background: rgba(0,0,0,0.85);
     }
     .album-nav-prev { left: -0.5rem; }
@@ -770,10 +774,121 @@
       50%       { text-shadow: 0 0 40px #fffb00, 0 0 80px #ff00ff; }
     }
   </style>
+
+  <style id="rebirth-fx">
+    /* ============ REBIRTH EFFECTS (2026-12-08) ============ */
+    /* Drifting color wash behind everything */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(40% 35% at 20% 25%, rgba(255,46,147,0.20), transparent 70%),
+        radial-gradient(35% 40% at 80% 30%, rgba(157,77,255,0.20), transparent 70%),
+        radial-gradient(45% 40% at 55% 85%, rgba(255,122,47,0.16), transparent 70%);
+      animation: washDrift 26s ease-in-out infinite alternate;
+    }
+    @keyframes washDrift {
+      from { transform: translate3d(-3%, -2%, 0) scale(1); }
+      to   { transform: translate3d(3%, 3%, 0) scale(1.12); }
+    }
+
+    #fx-particles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+    /* Scroll progress bar */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 4px; width: 100%;
+      transform-origin: 0 50%; transform: scaleX(0);
+      background: linear-gradient(90deg, var(--ice), var(--hot), var(--toast));
+      box-shadow: 0 0 12px var(--hot);
+      z-index: 100000; pointer-events: none;
+    }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(34px) scale(0.98); filter: blur(6px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22,1,0.36,1), filter 0.8s ease; }
+    .reveal.in { opacity: 1; transform: none; filter: none; }
+
+    /* Animated gradient-border panel (bio) */
+    @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    .rebirth-panel {
+      border: 3px solid transparent;
+      background:
+        linear-gradient(rgba(8,4,16,0.82), rgba(8,4,16,0.82)) padding-box,
+        conic-gradient(from var(--ang), var(--toast), var(--hot), var(--volt), var(--ice), var(--toast)) border-box;
+      animation: spinBorder 6s linear infinite;
+      box-shadow: 0 0 40px rgba(255,46,147,0.22), 0 0 80px rgba(157,77,255,0.15), inset 0 0 40px rgba(0,0,0,0.6);
+    }
+    @keyframes spinBorder { to { --ang: 360deg; } }
+
+    /* Shirt cards: lift, glow, shine sweep */
+    .grid > div.bg-black\/60 {
+      position: relative; overflow: hidden;
+      border-color: rgba(255,46,147,0.35);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .grid > div.bg-black\/60::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.22) 50%, transparent 65%);
+      transform: translateX(-120%);
+    }
+    .grid > div.bg-black\/60:hover {
+      transform: translateY(-8px) rotate(-0.6deg);
+      border-color: var(--toast);
+      box-shadow: 0 14px 40px rgba(255,46,147,0.45), 0 0 24px rgba(255,194,61,0.35);
+    }
+    .grid > div.bg-black\/60:hover::after { transform: translateX(120%); transition: transform 0.8s ease; }
+    .grid > div.bg-black\/60 h3 { color: var(--toast); }
+
+    /* Listen buttons */
+    .listen-btn {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+      min-width: 11rem; padding: 1.6rem 2.2rem;
+      border-radius: 1.2rem;
+      border: 2px solid rgba(var(--c), 0.8);
+      background: rgba(8,4,16,0.72);
+      box-shadow: 0 0 22px rgba(var(--c), 0.35), inset 0 0 24px rgba(var(--c), 0.10);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+    }
+    .listen-btn img { filter: drop-shadow(0 0 14px rgba(var(--c), 0.9)); }
+    .listen-name { font-family: 'Bungee', sans-serif; font-size: 1.35rem; color: rgb(var(--c)); text-shadow: 0 0 12px rgba(var(--c), 0.8); letter-spacing: 0.04em; }
+    .listen-btn::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.25) 50%, transparent 65%);
+      transform: translateX(-120%);
+    }
+    .listen-btn:hover { transform: translateY(-6px) scale(1.07) rotate(-1.5deg); box-shadow: 0 0 46px rgba(var(--c), 0.85), inset 0 0 30px rgba(var(--c), 0.25); }
+    .listen-btn:hover::after { transform: translateX(120%); transition: transform 0.7s ease; }
+
+    /* Cursor sparkles */
+    .spark {
+      position: fixed; z-index: 99990; pointer-events: none;
+      width: 8px; height: 8px; border-radius: 50%;
+      margin: -4px 0 0 -4px;
+      animation: sparkFade 0.7s ease-out forwards;
+    }
+    @keyframes sparkFade { to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
+
+    /* Footer + misc recolor */
+    .tip-btn { font-family: 'Bungee', 'Orbitron', sans-serif; font-weight: 400; }
+    #on-air { background: linear-gradient(90deg, #ff1f5a, var(--hot)); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .section-title, .section-title::before, .section-title::after, body::before, .rebirth-panel { animation: none !important; }
+      .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      #fx-particles, .spark { display: none; }
+    }
+  </style>
   <link rel="stylesheet" href="carousel-pro.css">
 </head>
 
 <body class="font-tech crt-on">
+
+<canvas id="fx-particles" aria-hidden="true"></canvas>
+<div id="scroll-progress" aria-hidden="true"></div>
 
 <!-- CRT Overlay -->
 <div id="crt-overlay" aria-hidden="true">
@@ -988,7 +1103,7 @@
   <div class="max-w-3xl mx-auto">
     <h2 class="section-title" data-text="What is ToastyBones?">What is ToastyBones?</h2>
 
-    <div class="relative bg-black/70 border-2 border-yellow-400 rounded-xl p-6 sm:p-10 shadow-2xl" style="box-shadow: 0 0 30px rgba(255,251,0,0.1), inset 0 0 40px rgba(0,0,0,0.6);">
+    <div class="relative rebirth-panel rounded-xl p-6 sm:p-10 shadow-2xl">
       <span class="absolute top-3 left-3 text-yellow-400/40 font-orbitron text-xs tracking-widest">[ REC ]</span>
       <span class="absolute top-3 right-3 text-yellow-400/40 font-orbitron text-xs tracking-widest" id="bio-timer">00:00</span>
 
@@ -1773,117 +1888,6 @@
   </div>
 </section>
 
-<!-- Basement Hymns Section -->
-<section id="basement-hymns" class="py-16 px-6 text-center">
-  <h2 class="section-title" data-text="Ask Me About My Basement Hymns">Ask Me About My Basement Hymns</h2>
-  <p class="text-lg italic mb-6 text-white bg-black/40 px-4 py-3 rounded-md drop-shadow-md inline-block">
-    Ambient horror, written in the basement.
-  </p>
-  <div class="relative max-w-6xl mx-auto">
-    <button id="hymnsPrev" aria-label="Scroll Basement Hymns albums left" class="album-nav-btn album-nav-prev">&#10094;</button>
-    <button id="hymnsNext" aria-label="Scroll Basement Hymns albums right" class="album-nav-btn album-nav-next">&#10095;</button>
-    <div id="hymnsCarousel" class="album-carousel gap-4 sm:gap-8">
-
-    <!-- Empty Halls -->
-    <div class="album-card-wrap card-pop" style="animation-delay:0.25s">
-<div class="coverflow-face">
-<div class="vinyl-disc"></div>
-<div class="wobble-inner">
-    <a href="https://open.spotify.com/album/0oPuHPvKeXzjvv3yOldP75" target="_blank"
-       data-spotify="0oPuHPvKeXzjvv3yOldP75"
-       class="album-link group transform transition hover:scale-105 hover:rotate-1 block">
-      <div class="relative aspect-square bg-black rounded-xl border-2 border-red-700 shadow-xl group-hover:border-red-400 flex flex-col justify-between">
-        <div class="flex-1 flex items-center justify-center p-1 sm:p-2">
-          <img src="bh-emptyhalls.jpg" alt="Empty Halls"
-               class="w-full h-full object-contain sm:w-auto sm:h-auto sm:max-h-full sm:max-w-full">
-        </div>
-        <div class="bg-black/70 py-2">
-          <p class="glitch-hover font-tech drop-shadow-md" data-text="Empty Halls">Empty Halls</p>
-        </div>
-      </div>
-    </a>
-    </div>
-    </div>
-    <div class="spotify-preview"><iframe style="border-radius:8px" src="https://open.spotify.com/embed/album/0oPuHPvKeXzjvv3yOldP75?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
-    </div>
-
-    <!-- Beyond The Dark Matter -->
-    <div class="album-card-wrap card-pop" style="animation-delay:0.25s">
-<div class="coverflow-face">
-<div class="vinyl-disc"></div>
-<div class="wobble-inner">
-    <a href="https://open.spotify.com/album/026mX9KvavKawzdhTpNUSn" target="_blank"
-       data-spotify="026mX9KvavKawzdhTpNUSn"
-       class="album-link group transform transition hover:scale-105 hover:rotate-1 block">
-      <div class="relative aspect-square bg-black rounded-xl border-2 border-slate-500 shadow-xl group-hover:border-indigo-300 flex flex-col justify-between">
-        <div class="flex-1 flex items-center justify-center p-1 sm:p-2">
-          <img src="bh-beyonddarkmatter.jpg" alt="Beyond The Dark Matter"
-               class="w-full h-full object-contain sm:w-auto sm:h-auto sm:max-h-full sm:max-w-full">
-        </div>
-        <div class="bg-black/70 py-2">
-          <p class="glitch-hover font-tech drop-shadow-md" data-text="Beyond The Dark Matter">Beyond The Dark Matter</p>
-        </div>
-      </div>
-    </a>
-    </div>
-    </div>
-    <div class="spotify-preview"><iframe style="border-radius:8px" src="https://open.spotify.com/embed/album/026mX9KvavKawzdhTpNUSn?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
-    </div>
-
-    <!-- Come Here, Little Dear -->
-    <div class="album-card-wrap card-pop" style="animation-delay:0.25s">
-<div class="coverflow-face">
-<div class="vinyl-disc"></div>
-<div class="wobble-inner">
-    <a href="https://open.spotify.com/album/3mTRotSiY8MXfdJO96Fp8r" target="_blank"
-       data-spotify="3mTRotSiY8MXfdJO96Fp8r"
-       class="album-link group transform transition hover:scale-105 hover:rotate-1 block">
-      <div class="relative aspect-square bg-black rounded-xl border-2 border-stone-500 shadow-xl group-hover:border-amber-300 flex flex-col justify-between">
-        <div class="flex-1 flex items-center justify-center p-1 sm:p-2">
-          <img src="bh-comehere.jpg" alt="Come Here, Little Dear"
-               class="w-full h-full object-contain sm:w-auto sm:h-auto sm:max-h-full sm:max-w-full">
-        </div>
-        <div class="bg-black/70 py-2">
-          <p class="glitch-hover font-tech drop-shadow-md" data-text="Come Here, Little Dear">Come Here, Little Dear</p>
-        </div>
-      </div>
-    </a>
-    </div>
-    </div>
-    <div class="spotify-preview"><iframe style="border-radius:8px" src="https://open.spotify.com/embed/album/3mTRotSiY8MXfdJO96Fp8r?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
-    </div>
-
-    <!-- Power Tools -->
-    <div class="album-card-wrap card-pop" style="animation-delay:0.25s">
-<div class="coverflow-face">
-<div class="vinyl-disc"></div>
-<div class="wobble-inner">
-    <a href="https://open.spotify.com/album/7IYW8bGkctuar3hbgOjOGg" target="_blank"
-       data-spotify="7IYW8bGkctuar3hbgOjOGg"
-       class="album-link group transform transition hover:scale-105 hover:rotate-1 block">
-      <div class="relative aspect-square bg-black rounded-xl border-2 border-red-800 shadow-xl group-hover:border-orange-400 flex flex-col justify-between">
-        <div class="flex-1 flex items-center justify-center p-1 sm:p-2">
-          <img src="bh-powertools.jpg" alt="Power Tools"
-               class="w-full h-full object-contain sm:w-auto sm:h-auto sm:max-h-full sm:max-w-full">
-        </div>
-        <div class="bg-black/70 py-2">
-          <p class="glitch-hover font-tech drop-shadow-md" data-text="Power Tools">Power Tools</p>
-        </div>
-      </div>
-    </a>
-    </div>
-    </div>
-    <div class="spotify-preview"><iframe style="border-radius:8px" src="https://open.spotify.com/embed/album/7IYW8bGkctuar3hbgOjOGg?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
-    </div>
-
-    </div>
-  </div>
-  <a href="https://open.spotify.com/artist/6Or483VePHAH9j3liQXZQf" target="_blank" rel="noopener"
-     class="inline-block mt-8 px-6 py-3 rounded-lg border-2 border-red-600 bg-black/70 text-red-300 font-orbitron drop-shadow-md transition hover:bg-red-900/60 hover:text-white hover:border-red-400">
-    Visit Basement Hymns on Spotify
-  </a>
-</section>
-
 <!-- Playlist Section -->
 <section class="py-20 px-6 text-center">
   <h2 class="section-title" data-text="🎥 Full ToastyBones Playlist">🎥 Full ToastyBones Playlist</h2>
@@ -1903,38 +1907,18 @@
 <!-- Listen Now Section -->
 <section id="listen" class="py-16 px-6 text-center">
   <h2 class="section-title" data-text="Listen Now">Listen Now</h2>
-  <div class="flex flex-wrap justify-center gap-10">
+  <div class="flex flex-wrap justify-center gap-8 sm:gap-12">
 
-    <a href="https://open.spotify.com/artist/2VyZ4NBBwy9UIs8AcoMlH2" target="_blank" aria-label="ToastyBones on Spotify"
-       class="transform transition hover:scale-110 hover:rotate-3 hover:text-yellow-300">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg"
-           alt="Spotify" class="w-16 h-16 drop-shadow-[0_0_15px_rgba(0,255,128,0.7)]">
-      <p class="mt-2 text-green-400 font-bold drop-shadow-md">Spotify</p>
+    <a href="https://www.youtube.com/@ToastyBonesMusic" target="_blank" rel="noopener" aria-label="ToastyBones on YouTube"
+       class="listen-btn" style="--c:255,42,60;">
+      <img src="Youtube_Music_icon.svg" alt="YouTube" class="w-16 h-16">
+      <span class="listen-name">YouTube</span>
     </a>
 
-    <a href="https://www.deezer.com/us/artist/341627971#" target="_blank" aria-label="ToastyBones on Deezer"
-       class="transform transition hover:scale-110 hover:rotate-2 hover:text-purple-300">
-      <img src="deezer.png" alt="Deezer" class="w-16 h-16 drop-shadow-[0_0_15px_rgba(128,0,255,0.7)]">
-      <p class="mt-2 text-purple-400 font-bold drop-shadow-md">Deezer</p>
-    </a>
-
-    <a href="https://www.youtube.com/@ToastyBonesMusic" target="_blank" aria-label="ToastyBones on YouTube Music"
-       class="transform transition hover:scale-110 hover:-rotate-3 hover:text-pink-300">
-      <img src="Youtube_Music_icon.svg" alt="YouTube Music" class="w-16 h-16 drop-shadow-[0_0_15px_rgba(255,0,0,0.7)]">
-      <p class="mt-2 text-red-400 font-bold drop-shadow-md">YT Music</p>
-    </a>
-
-    <a href="https://suno.com/@toastybones" target="_blank" aria-label="ToastyBones on Suno"
-       class="transform transition hover:scale-110 hover:rotate-1 hover:text-blue-300">
-      <img src="https://suno.com/favicon.ico" alt="Suno" class="w-16 h-16 drop-shadow-[0_0_15px_rgba(0,128,255,0.7)]">
-      <p class="mt-2 text-blue-400 font-bold drop-shadow-md">Suno</p>
-    </a>
-
-    <a href="https://music.apple.com/us/artist/toastybones/1890226042" target="_blank" aria-label="ToastyBones on Apple Music"
-       class="transform transition hover:scale-110 hover:-rotate-2 hover:text-pink-300">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Apple_Music_icon.svg"
-           alt="Apple Music" class="w-16 h-16 drop-shadow-[0_0_15px_rgba(252,60,68,0.7)]">
-      <p class="mt-2 text-pink-400 font-bold drop-shadow-md">Apple Music</p>
+    <a href="https://suno.com/@toastybones" target="_blank" rel="noopener" aria-label="ToastyBones on Suno"
+       class="listen-btn" style="--c:25,240,255;">
+      <img src="https://suno.com/favicon.ico" alt="Suno" class="w-16 h-16">
+      <span class="listen-name">Suno</span>
     </a>
 
   </div>
@@ -2130,7 +2114,6 @@
   }
   initAlbumCarousel(document.getElementById('albumCarousel'), document.getElementById('albumPrev'), document.getElementById('albumNext'));
   initAlbumCarousel(document.getElementById('sideCarousel'), document.getElementById('sidePrev'), document.getElementById('sideNext'));
-  initAlbumCarousel(document.getElementById('hymnsCarousel'), document.getElementById('hymnsPrev'), document.getElementById('hymnsNext'));
 
   // ============ CHANNEL CHANGE ON ALBUM CLICK ============
   const channelEl = document.getElementById('channel-change');
@@ -2160,46 +2143,6 @@
   }
   setTimeout(triggerGlitchBurst, 15000 + Math.random() * 15000);
 
-  // ============ SPOTIFY PREVIEW ON HOVER ============
-  const isTouchDevice = () => window.matchMedia('(hover: none)').matches;
-
-  document.querySelectorAll('.album-card-wrap').forEach(wrap => {
-    const preview = wrap.querySelector('.spotify-preview');
-    if (!preview) return;
-
-    // Defer embed loading: don't request Spotify until this card is hovered.
-    // Loading all embeds at once makes Spotify return timeouts / error pages.
-    const iframe = preview.querySelector('iframe');
-    if (iframe && iframe.getAttribute('src')) {
-      iframe.dataset.src = iframe.getAttribute('src');
-      iframe.removeAttribute('src');
-    }
-    const loadEmbed = () => {
-      if (iframe && iframe.dataset.src && !iframe.getAttribute('src')) {
-        iframe.setAttribute('src', iframe.dataset.src);
-      }
-    };
-
-    let showTimer, hideTimer;
-    wrap.addEventListener('mouseenter', () => {
-      if (isTouchDevice()) return;
-      clearTimeout(hideTimer);
-      showTimer = setTimeout(() => {
-        loadEmbed();
-        preview.classList.add('visible');
-      }, 350);
-    });
-    wrap.addEventListener('mouseleave', () => {
-      if (isTouchDevice()) return;
-      clearTimeout(showTimer);
-      hideTimer = setTimeout(() => preview.classList.remove('visible'), 200);
-    });
-    preview.addEventListener('mouseenter', () => clearTimeout(hideTimer));
-    preview.addEventListener('mouseleave', () => {
-      hideTimer = setTimeout(() => preview.classList.remove('visible'), 200);
-    });
-  });
-
   // ============ KONAMI CODE ============
   const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
   let konamiIdx = 0;
@@ -2227,6 +2170,114 @@
 
 </script>
 
+<script>
+  // ============ REBIRTH FX (2026-12-08) ============
+  (function () {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Neon rule under every section header
+    document.querySelectorAll('.section-title').forEach(h => {
+      const rule = document.createElement('div');
+      rule.className = 'title-rule';
+      h.insertAdjacentElement('afterend', rule);
+    });
+
+    // Scroll reveal for sections + header rules
+    const targets = document.querySelectorAll('section, .title-rule');
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.06 });
+      targets.forEach(t => { if (t.tagName === 'SECTION') t.classList.add('reveal'); io.observe(t); });
+    } else {
+      targets.forEach(t => t.classList.add('in'));
+    }
+
+    // Scroll progress bar
+    const bar = document.getElementById('scroll-progress');
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (reduce) return;
+
+    // Floating toast / bone particles
+    const cv = document.getElementById('fx-particles');
+    const ctx = cv.getContext('2d');
+    const glyphs = ['🍞', '🍞', '💀', '🦴', '✨', '🔥'];
+    let W = 0, H = 0, parts = [];
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+    }
+    function spawn(initial) {
+      return {
+        x: Math.random() * innerWidth,
+        y: initial ? Math.random() * innerHeight : innerHeight + 30,
+        s: 14 + Math.random() * 20,
+        v: 0.25 + Math.random() * 0.6,
+        sw: Math.random() * Math.PI * 2,
+        r: Math.random() * 0.6 - 0.3,
+        g: glyphs[(Math.random() * glyphs.length) | 0],
+        a: 0.18 + Math.random() * 0.3
+      };
+    }
+    size();
+    const count = innerWidth < 640 ? 14 : 28;
+    for (let i = 0; i < count; i++) parts.push(spawn(true));
+    window.addEventListener('resize', size);
+    let running = true;
+    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(tick); });
+    function tick() {
+      if (!running) return;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.y -= p.v; p.sw += 0.012;
+        const x = p.x + Math.sin(p.sw) * 18;
+        ctx.save();
+        ctx.globalAlpha = p.a;
+        ctx.translate(x, p.y);
+        ctx.rotate(p.r + Math.sin(p.sw) * 0.3);
+        ctx.font = p.s + 'px serif';
+        ctx.fillText(p.g, 0, 0);
+        ctx.restore();
+        if (p.y < -40) parts[i] = spawn(false);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // Cursor sparkles (mouse devices only)
+    if (window.matchMedia('(hover: hover)').matches) {
+      const cols = ['#ffc23d', '#ff2e93', '#9d4dff', '#19f0ff'];
+      let last = 0;
+      window.addEventListener('mousemove', (e) => {
+        const now = performance.now();
+        if (now - last < 45) return;
+        last = now;
+        const d = document.createElement('div');
+        d.className = 'spark';
+        const c = cols[(Math.random() * cols.length) | 0];
+        d.style.background = c;
+        d.style.boxShadow = '0 0 10px ' + c;
+        d.style.left = e.clientX + 'px';
+        d.style.top = e.clientY + 'px';
+        d.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
+        d.style.setProperty('--dy', (Math.random() * 40 + 6) + 'px');
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 720);
+      }, { passive: true });
+    }
+  })();
+</script>
 <script src="carousel-pro.js"></script>
 </body>
 </html>
