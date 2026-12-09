@@ -769,16 +769,16 @@ function addThrower(k, pl) {
 }
 // What lives on a platform depends on how high that platform is (meters)
 function decoratePlatform(pl, platM) {
-  if (platM < 30 || pl.w < 70) return;
+  if (platM < 12 || pl.w < 70) return;
   const r = Math.random();
   let acc = 0;
-  const pSpike  = Math.min(1, (platM - 30) / 1500) * 0.36;
+  const pSpike  = 0.14 + Math.min(1, (platM - 12) / 900) * 0.26;   // ~14% right away, 40% by 900m
   const pEnemy  = platM >= 120 ? Math.min(1, (platM - 120) / 1800) * 0.22 : 0;
   const pThrow  = platM >= 450 ? 0.05 + Math.min(1, (platM - 450) / 2000) * 0.12 : 0;
   const pSlide  = platM >= 250 ? Math.min(1, (platM - 250) / 1500) * 0.16 : 0;
   const pCrumb  = platM >= 500 ? Math.min(1, (platM - 500) / 1500) * 0.13 : 0;
   if ((acc += pSpike) > r) {
-    const sw = Math.min(44, pl.w - 44);
+    const sw = Math.min(54, pl.w - 40);
     pl.spikes = { x0: Math.random() * (pl.w - sw), w: Math.round(sw) };
     return;
   }
@@ -1055,8 +1055,10 @@ function generateUp() {
     const t    = Math.min(1, dist / (H * 5));
 
     // Vertical gap ramps up with height (gentler start)
-    const minGap = 52 + t * 58;
-    const maxGap = 68 + t * 72;
+    // Spacing: ~30% more vertical room than before (the zoomed view made platforms feel crowded);
+    // reachability is still computed from the real jump arc below
+    const minGap = (52 + t * 58) * 1.3;
+    const maxGap = (68 + t * 72) * 1.3;
     const gap    = minGap + Math.random() * (maxGap - minGap);
 
     // Platform width narrows with height (start wider)
@@ -2219,14 +2221,14 @@ function drawSpoon(bx, by) {
 }
 
 function drawSpikes(p) {
-  const x0 = p.x + p.spikes.x0, n = Math.max(2, Math.round(p.spikes.w / 9)), sw = p.spikes.w / n;
+  const x0 = p.x + p.spikes.x0, n = Math.max(2, Math.round(p.spikes.w / 10)), sw = p.spikes.w / n;
   ctx.fillStyle = '#ececec';
   ctx.beginPath();
-  for (let i = 0; i < n; i++) { const x = x0 + i * sw; ctx.moveTo(x, p.y); ctx.lineTo(x + sw/2, p.y - 11); ctx.lineTo(x + sw, p.y); }
+  for (let i = 0; i < n; i++) { const x = x0 + i * sw; ctx.moveTo(x, p.y); ctx.lineTo(x + sw/2, p.y - 15); ctx.lineTo(x + sw, p.y); }
   ctx.fill();
   ctx.fillStyle = '#ff3355';
   ctx.beginPath();
-  for (let i = 0; i < n; i++) { const x = x0 + i * sw; ctx.moveTo(x + sw*0.3, p.y - 7); ctx.lineTo(x + sw/2, p.y - 11); ctx.lineTo(x + sw*0.7, p.y - 7); }
+  for (let i = 0; i < n; i++) { const x = x0 + i * sw; ctx.moveTo(x + sw*0.3, p.y - 10); ctx.lineTo(x + sw/2, p.y - 15); ctx.lineTo(x + sw*0.7, p.y - 7); }
   ctx.fill();
 }
 
