@@ -1,6 +1,27 @@
 {
- "updated": "2026-10-30",
+ "updated": "2026-12-10",
  "releases": [
+  {
+   "date": "2027-02-06",
+   "name": "Mega Evolution—Flowing Fists",
+   "kind": "Expansion",
+   "detail": "Over 110 cards led by Mega Lucario Z ex, Mega Absol Z ex, Mega Garchomp Z ex and Mega Glimmora ex. Pokémon says more details are coming soon.",
+   "source": "https://www.pokemon.com/us/news/the-pokemon-tcg-mega-evolution-flowing-fists-expansion-arrives-february-6-2027"
+  },
+  {
+   "date": "2026-12-11",
+   "name": "Mega Greninja ex League Battle Deck",
+   "kind": "Deck",
+   "detail": "Ready-to-play 60-card deck with damage-counter dice, a coin-flip die, condition markers, a deck box and a strategy sheet.",
+   "source": "https://www.pokemon.com/us/news/check-out-every-pokemon-tcg-product-release-for-december-2026"
+  },
+  {
+   "date": "2026-12-04",
+   "name": "30th Celebration ex Tin",
+   "kind": "Tin",
+   "detail": "A foil promo card (your pick of Sylveon ex or Greninja ex) plus booster packs from the 30th Celebration expansion.",
+   "source": "https://www.pokemon.com/us/news/check-out-every-pokemon-tcg-product-release-for-december-2026"
+  },
   {
    "date": "2026-11-06",
    "name": "Mega Evolution—Delta Reign",
@@ -16,7 +37,7 @@
    "source": "https://www.pokemon.com/us/news/check-out-every-pokemon-tcg-product-release-in-september-2026"
   }
  ],
- "releases_note": "Pokémon hasn't posted its October 2026 product list yet. It goes here the day it does.",
+ "releases_note": "Pokémon hasn't posted its January 2027 product list yet. It goes here the day it does.",
  "areas": [
   {
    "id": "roanoke",

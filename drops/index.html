@@ -76,24 +76,21 @@
   .intro { color: var(--dim); font-size: 15px; margin: -6px 0 16px; max-width: 70ch; }
 
   /* Foil frame: an animated iridescent border on the hero panels. */
-  .next, .lm { position: relative; border-radius: 24px; padding: 22px; background: var(--panel-s); isolation: isolate; overflow: hidden; }
-  .next::before, .lm::before, .lmbar::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: -1;
+  .next { position: relative; border-radius: 24px; padding: 22px; background: var(--panel-s); isolation: isolate; overflow: hidden; }
+  .next::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: -1;
     background: conic-gradient(from var(--ang), #ff6ad5, #ffd23f, #34e2a0, #3de0ff, #a77bff, #ff6ad5);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
     animation: spin 7s linear infinite; }
-  .lm::before, .lmbar::before { background: conic-gradient(from var(--ang), #34e2a0, #3de0ff, #34e2a0 40%, transparent 55%, transparent 85%, #34e2a0); }
-  .next::after, .lm::after, .lmbar::after { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  .next::after { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none;
     background: radial-gradient(120% 80% at 0% 0%, rgba(255,210,63,0.14), transparent 55%), radial-gradient(100% 90% at 100% 100%, rgba(167,123,255,0.16), transparent 55%); }
-  .lm::after, .lmbar::after { background: radial-gradient(120% 80% at 0% 0%, rgba(52,226,160,0.15), transparent 55%), radial-gradient(100% 90% at 100% 100%, rgba(61,224,255,0.10), transparent 55%); }
   @keyframes spin { to { --ang: 360deg; } }
   .nexttop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .nextout:empty { display: none; }
   .pareas { display: grid; grid-template-columns: minmax(0, 1fr); }
 
   /* Next drop */
-  .next .label, .lmhead .label { display: inline-flex; align-items: center; gap: 8px; font: 800 12px var(--fb); letter-spacing: 0.08em; text-transform: uppercase;
+  .next .label { display: inline-flex; align-items: center; gap: 8px; font: 800 12px var(--fb); letter-spacing: 0.08em; text-transform: uppercase;
     color: #141414; background: var(--yellow); border-radius: 999px; padding: 4px 11px; }
-  .lmhead .label { background: var(--green); }
   .next .name { font: 800 clamp(24px, 5.4vw, 34px)/1.08 var(--fd); letter-spacing: -0.02em; margin: 12px 0 4px; }
   .next .when { font-size: 16px; color: var(--dim); font-weight: 600; }
   .count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 6px; max-width: 420px; }
@@ -353,50 +350,32 @@
   .nav a.on { color: #0b0c12; background: var(--text); }
   .nav a svg { display: none; }
   h2, #next { scroll-margin-top: calc(var(--navh) + 12px); }
+  /* Drawings & online links */
+  .shoplinks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .shopcard { position: relative; display: flex; flex-direction: column; gap: 5px; padding: 14px 15px 40px; border-radius: 18px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); transition: transform .15s, border-color .15s; }
+  .shopcard:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--yellow); }
+  .shopcard b { font: 800 17px/1.2 var(--fd); }
+  .shopcard small { color: var(--dim); font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .shopcard .go { position: absolute; left: 15px; bottom: 12px; font: 800 13px var(--fb); color: #0b0c12; background: var(--yellow); border-radius: 999px; padding: 6px 13px; }
+  /* Price check: clear button, first thing on the page */
+  .lkbar input { padding-right: 50px; }
+  .lkx { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--panel3); color: var(--text); font: 700 22px/1 var(--fb); cursor: pointer; }
+  .lkx[hidden] { display: none; }
+  main > .lksec:first-child h2 { margin-top: 6px; }
+  .lkrecent { margin: 0 0 6px; color: var(--dim); font: 700 12px var(--fb); letter-spacing: 0.06em; text-transform: uppercase; }
+  @media (max-width: 760px) { .shoplinks { grid-template-columns: minmax(0, 1fr); } .shopcard { padding-bottom: 14px; } .shopcard .go { position: static; align-self: flex-start; margin-top: 4px; } }
+
   /* Bottom tab bar (phones) */
   .tabbar { display: none; }
 
-  /* Line mode bar (opens the drawer) */
-  .lmbar { position: relative; isolation: isolate; overflow: hidden; width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer; color: var(--text);
-           font: inherit; background: var(--panel-s); border: 0; border-radius: 20px; padding: 12px 14px; margin-bottom: 18px; transition: transform .15s; }
-  .lmbar:hover { transform: translateY(-1px); }
-  .lmb-ico { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(52,226,160,0.14); color: var(--green); }
-  .lmb-ico svg { width: 22px; height: 22px; }
-  .lmb-txt { flex: 1; min-width: 0; }
-  .lmb-txt b { display: block; font: 800 17px/1.2 var(--fd); }
-  .lmb-txt small { display: block; color: var(--dim); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lmblive { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--panel3); }
-  .lmblive.have { background: var(--green); animation: ping 2s ease-out infinite; } .lmblive.low { background: var(--amber); } .lmblive.out { background: var(--red); }
-  .lmb-go { flex: none; font: 800 13px var(--fb); color: #08130e; background: var(--green); border-radius: 999px; padding: 8px 14px; transition: transform .15s; }
-  .lmbar:hover .lmb-go { transform: translateX(3px); }
-  .scrim { position: fixed; inset: 0; z-index: 14; background: rgba(3,4,8,0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity .25s; }
-  .scrim.on { opacity: 1; }
-  .drawer { position: fixed; z-index: 15; top: 0; right: 0; bottom: 0; width: min(480px, 100%); overflow-y: auto; overscroll-behavior: contain; background: var(--bg2); border-left: 1px solid var(--line2);
-            padding: 14px 16px 24px; transform: translateX(105%); visibility: hidden; box-shadow: -20px 0 60px rgba(0,0,0,0.5);
-            transition: transform .35s cubic-bezier(.2,.8,.3,1), visibility 0s .35s; }
-  .drawer.on { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2,.8,.3,1), visibility 0s; }
-  .dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-  .dhead b { font: 800 22px var(--fd); }
-  .dclose { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line2); background: var(--panel2); color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; }
-  body.locked { overflow: hidden; }
 
   /* Line mode + live reports (drops-live Worker) */
-  .lm { margin-bottom: 0; padding: 18px; }
-  .lmhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-  .lmhead select { flex: 1 1 220px; }
-  .doors { font: 800 clamp(22px, 5.6vw, 30px)/1.15 var(--fd); letter-spacing: -0.01em; margin: 2px 0 12px; }
-  .doors small { display: block; font: 600 13px var(--fb); color: var(--dim); margin-top: 4px; letter-spacing: 0; }
-  .big { display: flex; align-items: center; gap: 12px; font: 800 clamp(18px, 4.6vw, 22px) var(--fd); border-radius: 16px; padding: 14px 16px; background: rgba(149,155,177,0.1); color: var(--dim); border: 1px solid var(--line); }
-  .big small { display: block; font: 600 13px var(--fb); opacity: 0.85; }
   .big.have, .livest.have { color: var(--green); } .big.have { background: rgba(52,226,160,0.12); border-color: rgba(52,226,160,0.3); }
   .big.low, .livest.low { color: var(--amber); } .big.low { background: rgba(255,180,61,0.12); border-color: rgba(255,180,61,0.3); }
   .big.out, .livest.out { color: #ff8592; } .big.out { background: rgba(255,77,94,0.13); border-color: rgba(255,77,94,0.3); }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
-  .big .dot { width: 14px; height: 14px; }
   .have .dot, .low .dot { animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 currentColor; } 50% { box-shadow: 0 0 0 7px transparent; } }
-  .lmline { font-size: 14px; margin: 10px 0 2px; font-weight: 600; }
-  .lmline b { color: var(--yellow); }
   .tap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
   .tap button { font: 800 14px var(--fb); border-radius: 14px; padding: 12px 6px; cursor: pointer; border: 1.5px solid; background: transparent; min-height: 52px; transition: transform .1s, filter .15s; }
   .tap button:hover { filter: brightness(1.2); }
@@ -404,23 +383,7 @@
   .tap .tap-low { color: var(--amber); border-color: rgba(255,180,61,0.55); background: rgba(255,180,61,0.08); }
   .tap .tap-out { color: #ff8592; border-color: rgba(255,77,94,0.55); background: rgba(255,77,94,0.08); }
   .tap button:active { transform: scale(0.94); }
-  .odds { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line2); }
-  .odds h3 { font: 800 17px var(--fd); margin-bottom: 10px; }
-  .ofields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .ofields label { font-size: 12px; font-weight: 700; color: var(--dim); display: flex; flex-direction: column; gap: 5px; }
-  .ofields input { font: 800 20px var(--fd); color: var(--text); background: var(--panel2); border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 11px; width: 100%; }
-  .ofields input:focus { outline: none; border-color: var(--yellow); }
-  .verdict { margin-top: 10px; border-radius: 16px; padding: 13px 15px; background: rgba(149,155,177,0.1); border: 1px solid var(--line); }
-  .verdict b { display: block; font: 800 clamp(24px, 6vw, 30px)/1.1 var(--fd); letter-spacing: -0.01em; }
-  .verdict span { font-size: 13px; color: var(--dim); }
-  .verdict.likely { background: rgba(52,226,160,0.12); border-color: rgba(52,226,160,0.3); } .verdict.likely b { color: var(--green); }
-  .verdict.coin { background: rgba(255,180,61,0.12); border-color: rgba(255,180,61,0.3); } .verdict.coin b { color: var(--amber); }
-  .verdict.long { background: rgba(255,77,94,0.13); border-color: rgba(255,77,94,0.3); } .verdict.long b { color: #ff8592; }
-  .orow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .orow button { font: 700 13px var(--fb); color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; cursor: pointer; }
-  .orow button:hover { border-color: var(--line2); }
   .sharebtn { margin-left: auto; flex: none; font: 800 12px var(--fb); color: var(--yellow); background: rgba(255,210,63,0.08); border: 1px solid rgba(255,210,63,0.32); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
-  .orow .sharebtn { margin-left: 0; font-size: 13px; padding: 10px 13px; border-radius: 12px; }
   .live { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); }
   .livest { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--dim); }
   .liveln { font-size: 12px; color: var(--dim); margin-top: 3px; }
@@ -465,7 +428,7 @@
     :root { --navh: 0px; --tabh: 66px; }
     .wrap { padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); }
     .nav { display: none; }
-    .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 10; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+    .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 10; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
               height: 62px; padding: 5px; border-radius: 22px; background: rgba(16,18,28,0.86); border: 1px solid var(--line2);
               -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 12px 34px rgba(0,0,0,0.55); }
     .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--dim); font: 700 11px var(--fb); border-radius: 17px; transition: color .15s, background .15s; }
@@ -475,17 +438,13 @@
     h2, #next { scroll-margin-top: 12px; }
     header { gap: 12px; margin-bottom: 16px; }
     .ball { width: 44px; height: 44px; }
-    .drawer { top: auto; left: 0; width: 100%; max-height: 90vh; border-left: 0; border-top: 1px solid var(--line2); border-radius: 26px 26px 0 0; transform: translateY(105%);
-              padding: 10px 14px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(0,0,0,0.5); }
-    .drawer::before { content: ''; display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line2); margin: 0 auto 10px; }
     .stbody { padding: 0 12px 14px; }
-    .lmb-go { display: none; }
     .lkbar::before { inset: 0 -16px; }
     h2 { margin-top: 38px; }
   }
   @media (max-width: 560px) {
     .card { padding: 14px; }
-    .next, .lm { padding: 18px 16px; border-radius: 22px; }
+    .next { padding: 18px 16px; border-radius: 22px; }
     .month { padding: 10px; }
     .mgrid { gap: 3px; }
     .day { border-radius: 10px; font-size: 13px; }
@@ -498,7 +457,6 @@
     .sr.variant { margin-left: 12px; }
     .carousel .pc { flex-basis: 150px; }
     .count { gap: 6px; }
-    .ofields input { font-size: 18px; padding: 8px 9px; }
     .sfbar .mini { flex: 1 1 calc(50% - 4px); min-width: 0; }
     .zipbar label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .zipbar { padding-left: 18px; }
@@ -529,15 +487,21 @@
 
   <div class="shell">
   <nav class="nav" aria-label="Sections">
-    <a href="#linemode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M3 20v-3a4 4 0 0 1 8 0v3M13 20v-3a4 4 0 0 1 8 0v3"/></svg><span>In line?</span></a><a href="#next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Next drop</span></a><a href="#cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></a><a href="#market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Market</span></a><a href="#lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Price check</span></a><a href="#storesec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Stores</span></a><a href="#sightsec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Sightings</span></a>
+    <a href="#lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Price check</span></a><a href="#next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Next drop</span></a><a href="#cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></a><a href="#market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Market</span></a><a href="#storesec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Stores</span></a><a href="#sightsec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Sightings</span></a>
   </nav>
   <main>
-  <button class="lmbar" id="lmbar" type="button" aria-controls="drawer" aria-expanded="false">
-    <span class="lmb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M3 20v-3a4 4 0 0 1 8 0v3M13 20v-3a4 4 0 0 1 8 0v3"/></svg></span>
-    <span class="lmb-txt"><b>Already in line?</b><small id="lmbsub">Pick your store for live stock, line spots and your odds</small></span>
-    <span class="lmblive" id="lmblive"></span>
-    <span class="lmb-go">Open &#8250;</span>
-  </button>
+  <section class="lksec">
+  <h2 id="lookup">Price check</h2>
+  <p class="intro">Standing at a shelf or a card case? Type a card or product from any set. Market is what it recently sold for; low is the cheapest listing right now. Press / to jump here.</p>
+  <div class="lkbar"><input id="lkq" type="search" placeholder="Try: blissey, charizard, 125/094, ETB" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search cards and sealed product"><button type="button" class="lkx" id="lkclear" hidden aria-label="Clear search">&times;</button></div>
+  <div class="lkctl">
+    <div class="tabs" id="lkkind"></div>
+    <select class="mini" id="lkset" aria-label="Set"><option value="all">All sets</option></select>
+    <select class="mini" id="lksort" aria-label="Sort results"><option value="price">Price: high to low</option><option value="low">Price: low to high</option><option value="match">Best match</option></select>
+  </div>
+  <div class="muted" id="lkmeta" style="font-size:13px;margin-bottom:8px"></div>
+  <div class="lk" id="lkres"><div class="skel" style="height:74px"></div><div class="skel" style="height:74px"></div></div>
+  </section>
 
   <section id="next"><div class="skel" style="height:320px"></div></section>
 
@@ -545,6 +509,14 @@
   <div id="calendar"><div class="skel" style="height:340px"></div></div>
   <div id="calday"></div>
   <p class="muted" id="relnote" style="margin-top:10px"></p>
+
+  <h3 class="sub2" id="shop">Enter the drawings &amp; shop online</h3>
+  <div class="shoplinks">
+    <a class="shopcard" href="https://www.walmart.com/shop/collectibles/draw" target="_blank" rel="noopener"><b>Walmart drawings</b><small>Collectibles drawing for Pok&eacute;mon TCG. Free to enter with a Walmart account; only winners are charged.</small><span class="go">Open &#8250;</span></a>
+    <a class="shopcard" href="https://www.target.com/s?searchTerm=pokemon+trading+cards" target="_blank" rel="noopener"><b>Target drawings</b><small>Open a Pok&eacute;mon card product and tap Enter drawing (sign in first). Winners get 24 hours to buy.</small><span class="go">Open &#8250;</span></a>
+    <a class="shopcard" href="https://www.pokemoncenter.com/" target="_blank" rel="noopener"><b>Pok&eacute;mon Center</b><small>The official online store, with the Pok&eacute;mon Center exclusives you can't get anywhere else.</small><span class="go">Open &#8250;</span></a>
+  </div>
+  <p class="muted" style="margin-top:8px;font-size:13px">Drawing windows change from week to week, so check each page for the current one. Last checked 2026-12-10.</p>
 
   <h2 id="market">Market</h2>
   <p class="intro">What it all actually sells for. TCGplayer market prices, refreshed daily. If a box sells for 3x retail, it's worth the line.</p>
@@ -559,19 +531,6 @@
   </div>
   <h3 class="sub2">Heating up · biggest 7-day gains, all sets</h3>
   <div class="grid" id="movers"></div>
-
-  <section class="lksec">
-  <h2 id="lookup">Price check</h2>
-  <p class="intro">Standing at a shelf or a card case? Look up any card or sealed product from any set, old or new. Market is what it has recently sold for; low is the cheapest listing right now.</p>
-  <div class="lkbar"><input id="lkq" type="search" placeholder="Try: blissey, charizard, 125/094, ETB" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search cards and sealed product"></div>
-  <div class="lkctl">
-    <div class="tabs" id="lkkind"></div>
-    <select class="mini" id="lkset" aria-label="Set"><option value="all">All sets</option></select>
-    <select class="mini" id="lksort" aria-label="Sort results"><option value="price">Price: high to low</option><option value="low">Price: low to high</option><option value="match">Best match</option></select>
-  </div>
-  <div class="muted" id="lkmeta" style="font-size:13px;margin-bottom:8px"></div>
-  <div class="lk" id="lkres"><div class="skel" style="height:74px"></div><div class="skel" style="height:74px"></div></div>
-  </section>
 
   <h2 id="storesec">Stores</h2>
   <p class="intro" id="radius"></p>
@@ -601,17 +560,11 @@
 </div>
 
 <nav class="tabbar" aria-label="Quick sections">
-  <a href="#linemode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M3 20v-3a4 4 0 0 1 8 0v3M13 20v-3a4 4 0 0 1 8 0v3"/></svg><span>In line</span></a>
+  <a href="#lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Prices</span></a>
   <a href="#next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Drops</span></a>
   <a href="#market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Market</span></a>
-  <a href="#lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Prices</span></a>
   <a href="#storesec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Stores</span></a>
 </nav>
-<div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="Line mode" aria-hidden="true" inert>
-  <div class="dhead"><b>Already in line?</b><button class="dclose" id="dclose" type="button" aria-label="Close">&times;</button></div>
-  <section id="linemode"></section>
-</aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1450,16 +1403,32 @@ function lookupRow(it, today) {
   a.appendChild(pr);
   return a;
 }
+function recentList() { try { return JSON.parse(localStorage.getItem('dropwatch-recent') || '[]'); } catch (e) { return []; } }
+function rememberSearch(v) {
+  v = (v || '').trim(); if (v.length < 2 || !IDX) return;
+  LK.q = v; if (!lookupRun().length) return;
+  var l = recentList().filter(function (x) { return x.toLowerCase() !== v.toLowerCase(); }); l.unshift(v);
+  try { localStorage.setItem('dropwatch-recent', JSON.stringify(l.slice(0, 6))); } catch (e) {}
+}
+function chipRow(items) {
+  var row = el('div', 'tabs');
+  items.forEach(function (t) {
+    var b = el('button', null, t);
+    b.onclick = function () { var q = document.getElementById('lkq'); q.value = t; LK.q = t; LK.n = 30; document.getElementById('lkclear').hidden = false; loadCatalog(); lookupRender(); };
+    row.appendChild(b);
+  });
+  return row;
+}
 function lookupRender() {
   var box = document.getElementById('lkres'), meta = document.getElementById('lkmeta'); box.innerHTML = '';
   var toks = lookupTokens(LK.q);
   if (!toks.length && LK.set === 'all' && LK.kind === 'all') {
     meta.textContent = (CAT ? (IDX.items.length + CAT.length).toLocaleString('en-US') + ' cards and products from every set' : 'Every card and product, every set')
       + ' · prices from ' + shortDate(IDX.updated);
-    var ex = el('div', 'tabs');
-    ['Elite Trainer Box', 'Booster Bundle', 'Booster Box', 'Mega Charizard', 'Mega Gardevoir', 'Special Illustration Rare'].forEach(function (t) {
-      var b = el('button', null, t); b.onclick = function () { document.getElementById('lkq').value = t; LK.q = t; LK.n = 30; loadCatalog(); lookupRender(); }; ex.appendChild(b);
-    });
+    var rec = recentList();
+    if (rec.length) { box.appendChild(el('div', 'lkrecent', 'Recent')); box.appendChild(chipRow(rec)); }
+    box.appendChild(el('div', 'lkrecent', 'Try'));
+    var ex = chipRow(['Elite Trainer Box', 'Booster Bundle', 'Booster Box', 'Mega Charizard', 'Mega Gardevoir', 'Special Illustration Rare']);
     box.appendChild(ex);
     return;
   }
@@ -1489,6 +1458,18 @@ function initLookup() {
     q.oninput = function () { loadCatalog(); clearTimeout(t); t = setTimeout(function () { LK.q = q.value; LK.n = 30; lookupRender(); }, 120); };
     sp.onchange = function () { LK.set = sp.value; LK.n = 30; lookupRender(); };
     document.getElementById('lksort').onchange = function (e) { LK.sort = e.target.value; lookupRender(); };
+    var clr = document.getElementById('lkclear');
+    function syncClear() { clr.hidden = !q.value; }
+    q.addEventListener('input', syncClear);
+    clr.onclick = function () { q.value = ''; LK.q = ''; LK.n = 30; syncClear(); lookupRender(); q.focus(); };
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { LK.q = q.value; rememberSearch(q.value); lookupRender(); q.blur(); } });
+    q.addEventListener('blur', function () { rememberSearch(q.value); });
+    document.addEventListener('keydown', function (e) {
+      var t = document.activeElement && document.activeElement.tagName;
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(t)) { e.preventDefault(); q.scrollIntoView({ block: 'center' }); q.focus(); q.select(); }
+    });
+    var pq = new URLSearchParams(location.search).get('q');
+    if (pq) { q.value = pq; LK.q = pq; loadCatalog(); syncClear(); }
     var kinds = document.getElementById('lkkind');
     [['all', 'All'], ['cards', 'Cards'], ['sealed', 'Sealed']].forEach(function (k) {
       var b = el('button', k[0] === LK.kind ? 'on' : '', k[1]);
@@ -1502,7 +1483,7 @@ function initLookup() {
 // Live reports: the drops-live Cloudflare Worker (source my-agent\automations\drops-worker).
 // One tap = one report; nothing about the reporter is kept. Status polls every 45 s while the tab is visible.
 var LIVE_API = location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8787' : 'https://drops-api.toastybones.com';
-var LIVE = {}, LIVE_OK = null, LINE = { store: null, spot: '', boxes: '', limit: '2' };
+var LIVE = {}, LIVE_OK = null;
 var STOCK = { have: 'Have stock', low: 'Running low', out: 'Sold out' };
 function since(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'just now' : ago(new Date(t)); }
 // Clock time of a report: "9:14 AM", "yesterday 9:14 PM", "Tue 9:14 PM".
@@ -1561,14 +1542,14 @@ function toast(msg) {
 function liveFetch() {
   if (document.hidden || !data) return;
   fetch(LIVE_API + '/status').then(function (r) { return r.json(); })
-    .then(function (j) { LIVE = j.stores || {}; setSights(j.sightings); LIVE_OK = true; renderStores(); updateLine(); renderFeed(); })
-    .catch(function () { if (LIVE_OK !== false) { LIVE_OK = false; renderStores(); updateLine(); renderFeed(); } });
+    .then(function (j) { LIVE = j.stores || {}; setSights(j.sightings); LIVE_OK = true; renderStores(); renderFeed(); })
+    .catch(function () { if (LIVE_OK !== false) { LIVE_OK = false; renderStores(); renderFeed(); } });
 }
 function liveReport(s, k, v) {
   fetch(LIVE_API + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: s.id, k: k, v: v }) })
     .then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); })
     .then(function (x) {
-      if (x[1].ok) { LIVE = x[1].stores; setSights(x[1].sightings); LIVE_OK = true; renderStores(); updateLine(); toast('Reported for ' + s.name + '. The line thanks you.'); if (k === 'have') confetti(); }
+      if (x[1].ok) { LIVE = x[1].stores; setSights(x[1].sightings); LIVE_OK = true; renderStores(); toast('Reported for ' + s.name + '. The line thanks you.'); if (k === 'have') confetti(); }
       else toast(x[0] === 429 ? 'Got yours already. You can send that one again in a few minutes.' : "That report didn't go through.");
     })
     .catch(function () { toast("No signal? That report didn't go through."); });
@@ -1585,7 +1566,7 @@ function tapRow(s) {
 // Share: the phone's share sheet (or the clipboard) gets the store's live status plus a link that opens
 // Line mode on that store (?store=<id>).
 function shareStore(s) {
-  var L = liveFor(s), url = 'https://toastybones.com/drops/?store=' + s.id + '#linemode';
+  var L = liveFor(s), url = 'https://toastybones.com/drops/?store=' + s.id + '#storesec';
   var lines = [s.name + ' (' + shortTag(s) + '): ' + (L.fresh ? STOCK[L.stock.k].toUpperCase() + ', ' + stamp(L.stock.t) : L.stock ? 'no report yet today (last: ' + STOCK[L.stock.k].toLowerCase() + ' ' + clock(L.stock.t) + ')' : 'no stock reports yet')];
   if (L.line) lines.push('Line: someone was #' + L.line.v + ', ' + stamp(L.line.t));
   if (L.count) lines.push('About ' + L.count.v + ' boxes on hand, ' + stamp(L.count.t));
@@ -1611,84 +1592,8 @@ function liveRow(s) {
   return row;
 }
 
-// Line mode: the panel for people already standing in line.
+// Every store across all areas.
 function allStores() { var a = []; data.areas.forEach(function (x) { a = a.concat(x.stores); }); return a; }
-function lineStore() { var all = allStores(); return all.filter(function (x) { return x.id === LINE.store; })[0]; }
-function saveLine() { try { localStorage.setItem('dropwatch-line', JSON.stringify(LINE)); } catch (e) {} }
-// Spots covered = boxes / limit. Up to 75% of that is likely, up to 110% a coin flip (people often buy
-// less than the limit, counts are rough), past that a long shot. Always labeled an estimate.
-function odds(spot, boxes, limit, L) {
-  if (!spot) return ['', 'Your odds', 'Put in your spot in line.'];
-  if (L.fresh && L.stock.k === 'out') return ['long', 'Long shot', 'Someone reported this store sold out ' + stamp(L.stock.t) + '.'];
-  if (!boxes) return ['', 'Need a box count', 'Ask staff or the front of the line how many boxes they have, or use a report.'];
-  var served = Math.max(1, Math.floor(boxes / Math.max(1, limit)));
-  var why = boxes + ' boxes at ' + limit + ' each covers about ' + served + (served === 1 ? ' person' : ' people') + '. You are #' + spot + '.';
-  var r = spot / served;
-  if (r <= 0.75) return ['likely', 'Likely', why];
-  if (r <= 1.1) return ['coin', 'Coin flip', why + ' Comes down to how many people buy the max.'];
-  return ['long', 'Long shot', why + ' Worth staying only if the count is off or people ahead buy less.'];
-}
-function renderLine() {
-  var box = document.getElementById('linemode'); if (!data) return; box.innerHTML = '';
-  var stores = allStores().slice().sort(function (p, q) { return dist(p) - dist(q); });
-  if (!lineStore()) LINE.store = stores[0].id;
-  var card = el('div', 'lm'), head = el('div', 'lmhead');
-  head.appendChild(el('div', 'label', 'Live from the line'));
-  var pick = el('select', 'mini'); pick.setAttribute('aria-label', 'Store you are in line at');
-  stores.forEach(function (x) { var o = el('option', null, x.name + (x.type === 'local' ? '' : ' · ' + shortTag(x)) + ' · ' + dist(x) + ' mi'); o.value = x.id; pick.appendChild(o); });
-  pick.value = LINE.store;
-  pick.onchange = function () { LINE.store = pick.value; LINE.boxes = ''; saveLine(); renderLine(); };
-  head.appendChild(pick); card.appendChild(head);
-  ['lmdoors', 'lmbig', 'lmline'].forEach(function (id) { var d = el('div'); d.id = id; card.appendChild(d); });
-  var tapBox = el('div'); tapBox.id = 'lmtap'; card.appendChild(tapBox);
-  var od = el('div', 'odds'); od.appendChild(el('h3', null, 'Will I get one? · estimate'));
-  var f = el('div', 'ofields');
-  [['spot', 'My spot in line', 500], ['boxes', 'Boxes they have', 2000], ['limit', 'Limit each', 20]].forEach(function (q) {
-    var lab = el('label', null, q[1]), inp = el('input'); inp.id = 'lm-' + q[0]; inp.type = 'number'; inp.inputMode = 'numeric';
-    inp.min = 1; inp.max = q[2]; inp.value = LINE[q[0]];
-    inp.oninput = function () { LINE[q[0]] = inp.value; saveLine(); updateLine(); };
-    lab.appendChild(inp); f.appendChild(lab);
-  });
-  od.appendChild(f);
-  var vd = el('div', 'verdict'); vd.id = 'lmverdict'; od.appendChild(vd);
-  var row = el('div', 'orow');
-  var r1 = el('button', null, 'Share my spot'); r1.type = 'button';
-  r1.onclick = function () { var v = +LINE.spot; if (v >= 1 && v <= 500) liveReport(lineStore(), 'line', v); else toast('Put in your spot first (1 to 500).'); };
-  var r2 = el('button', null, 'Share the box count'); r2.type = 'button';
-  r2.onclick = function () { var v = +document.getElementById('lm-boxes').value; if (v >= 1 && v <= 2000) liveReport(lineStore(), 'count', v); else toast('Put in how many boxes they have first.'); };
-  var r3 = shareBtn(lineStore(), 'Share this store');
-  row.appendChild(r1); row.appendChild(r2); row.appendChild(r3); od.appendChild(row);
-  od.appendChild(el('p', 'pnote', 'An estimate, not a promise: limits change, people buy less than the max, and counts are rough.'));
-  card.appendChild(od); box.appendChild(card);
-  updateLine();
-}
-// Fills the live parts of Line mode in place, so typing isn't interrupted by the 45 s refresh.
-function updateLine() {
-  var s = data && lineStore(); if (!s || !document.getElementById('lmdoors')) return;
-  var now = new Date(), t = now.getHours() * 60 + now.getMinutes(), h = s.hours && !s.warn && s.hours[DAYS[now.getDay()]];
-  var doors = document.getElementById('lmdoors'); doors.className = 'doors'; doors.innerHTML = '';
-  if (h && t < mins(h[0])) { doors.textContent = 'Doors ' + fmt12(h[0]) + ' · in ' + untilTxt(mins(h[0]) - t); }
-  else if (h && t < mins(h[1])) { doors.textContent = 'Open now'; }
-  else doors.textContent = h ? 'Closed for today' : 'No posted hours';
-  doors.appendChild(el('small', null, (s.early ? s.early.label + ' ' + fmt12(s.early.open) + ' · ' : '') + s.address));
-  var L = liveFor(s), big = document.getElementById('lmbig');
-  big.className = 'big' + (L.fresh ? ' ' + L.stock.k : ''); big.innerHTML = ''; big.appendChild(el('span', 'dot'));
-  var bt = el('div', null, L.fresh ? STOCK[L.stock.k] : L.stock ? 'No fresh reports' : 'No reports yet');
-  bt.appendChild(el('small', null, L.stock ? stockText(L) : 'Be the first: tap what you see when doors open.'));
-  big.appendChild(bt);
-  var ln = document.getElementById('lmline'); ln.className = 'lmline'; ln.innerHTML = '';
-  if (L.line) { ln.appendChild(document.createTextNode('Latest line report: ')); ln.appendChild(el('b', null, '#' + L.line.v)); ln.appendChild(document.createTextNode(' · ' + stamp(L.line.t))); }
-  if (L.count) ln.appendChild(document.createTextNode((L.line ? '  ·  ' : '') + 'about ' + L.count.v + ' boxes · ' + stamp(L.count.t)));
-  var tb = document.getElementById('lmtap'); tb.innerHTML = ''; tb.appendChild(tapRow(s));
-  // A box count report from the last 12 h fills in when the visitor hasn't typed one.
-  var bx = document.getElementById('lm-boxes'), rep = L.count && Date.now() - L.count.t < 432e5 ? L.count.v : '';
-  bx.placeholder = rep ? String(rep) : '';
-  var o = odds(+LINE.spot || 0, +LINE.boxes || +rep || 0, +LINE.limit || 1, L);
-  var vd = document.getElementById('lmverdict'); vd.className = 'verdict' + (o[0] ? ' ' + o[0] : ''); vd.innerHTML = '';
-  vd.appendChild(el('b', null, o[1])); vd.appendChild(el('span', null, o[2] + (!LINE.boxes && rep && LINE.spot ? ' (box count from a report ' + stamp(L.count.t) + ')' : '')));
-  lineBar(s, L);
-}
-
 // Zip: looked up in zips.json on this device; the zip is only kept in this browser.
 function zipMsg(text, bad) { var m = document.getElementById('zipmsg'); m.textContent = text; m.className = 'zipmsg' + (bad ? ' bad' : ''); }
 function setZip(zip, restoring) {
@@ -1700,7 +1605,7 @@ function setZip(zip, restoring) {
     try { localStorage.setItem('dropwatch-zip', zip); } catch (e) {}
     document.getElementById('zipin').value = zip; document.getElementById('zipclear').hidden = false;
     zipMsg('Miles are from ' + zip + ' (straight-line). "Near ' + zip + '" is every store within ' + NEAR_MI + ' miles.');
-    setArea(restoring && !wantNear ? area : 'near'); renderLine();
+    setArea(restoring && !wantNear ? area : 'near');
   }).catch(function () { zipMsg('Could not load the zip list right now.', true); });
 }
 function clearZip() {
@@ -1708,7 +1613,7 @@ function clearZip() {
   try { localStorage.removeItem('dropwatch-zip'); } catch (e) {}
   document.getElementById('zipin').value = ''; document.getElementById('zipclear').hidden = true;
   zipMsg('Stores sort by distance from you. Stays on your phone.');
-  setArea(area === 'near' ? 'all' : area); renderLine();
+  setArea(area === 'near' ? 'all' : area);
 }
 document.getElementById('zipbar').onsubmit = function (e) {
   e.preventDefault();
@@ -1738,13 +1643,13 @@ function initHolo() {
 // Highlights the section on screen in the top bar and the phone tab bar
 // (the tab bar has no Calendar or Sightings tab, so those light up Drops and Stores).
 function initSpy() {
-  var ids = ['next', 'cal', 'market', 'lookup', 'storesec', 'sightsec'], TAB = { cal: 'next', sightsec: 'storesec' }, last = null, nav = document.querySelector('.nav');
+  var ids = ['lookup', 'next', 'cal', 'market', 'storesec', 'sightsec'], TAB = { cal: 'next', sightsec: 'storesec' }, last = null, nav = document.querySelector('.nav');
   function spy() {
     var y = innerHeight * 0.3, cur = ids[0];
     ids.forEach(function (id) { var e = document.getElementById(id); if (e && e.getBoundingClientRect().top <= y) cur = id; });
     if (cur === last) return; last = cur;
     document.querySelectorAll('.nav a, .tabbar a').forEach(function (a) {
-      var id = a.getAttribute('href').slice(1); if (id === 'linemode') return;
+      var id = a.getAttribute('href').slice(1);
       var on = a.parentNode.classList.contains('tabbar') ? id === (TAB[cur] || cur) : id === cur;
       a.classList.toggle('on', on);
       if (on && a.parentNode === nav) nav.scrollTo({ left: a.offsetLeft - 20, behavior: CALM ? 'auto' : 'smooth' });
@@ -1756,42 +1661,6 @@ function initSpy() {
 }
 initHolo(); initSpy();
 
-// Line mode drawer: slides in from the right (a bottom sheet on phones). The top bar,
-// every "In line" link and a shared ?store= link open it.
-var LAST_FOCUS = null;
-function lineBar(s, L) {
-  document.getElementById('lmbsub').textContent = (s.type === 'local' ? s.name : chainOf(s) + ' ' + shortTag(s)) + ' · ' +
-    (L.fresh ? STOCK[L.stock.k] + ' ' + since(L.stock.t) : 'tap for live stock, line spots and your odds');
-  document.getElementById('lmblive').className = 'lmblive' + (L.fresh ? ' ' + L.stock.k : '');
-}
-function openLine() {
-  var d = document.getElementById('drawer'), sc = document.getElementById('scrim');
-  if (d.classList.contains('on')) return;
-  LAST_FOCUS = document.activeElement;
-  d.classList.add('on'); d.removeAttribute('inert'); d.setAttribute('aria-hidden', 'false');
-  sc.hidden = false; requestAnimationFrame(function () { sc.classList.add('on'); });
-  document.body.classList.add('locked'); document.getElementById('lmbar').setAttribute('aria-expanded', 'true');
-  document.querySelectorAll('a[href="#linemode"]').forEach(function (a) { a.classList.add('on'); });
-  setTimeout(function () { document.getElementById('dclose').focus(); }, 60);
-}
-function closeLine() {
-  var d = document.getElementById('drawer'), sc = document.getElementById('scrim');
-  if (!d.classList.contains('on')) return;
-  d.classList.remove('on'); d.setAttribute('inert', ''); d.setAttribute('aria-hidden', 'true');
-  sc.classList.remove('on'); setTimeout(function () { sc.hidden = true; }, 260);
-  document.body.classList.remove('locked'); document.getElementById('lmbar').setAttribute('aria-expanded', 'false');
-  document.querySelectorAll('a[href="#linemode"]').forEach(function (a) { a.classList.remove('on'); });
-  if (LAST_FOCUS && LAST_FOCUS.focus) LAST_FOCUS.focus({ preventScroll: true });
-}
-document.getElementById('lmbar').onclick = openLine;
-document.getElementById('dclose').onclick = closeLine;
-document.getElementById('scrim').onclick = closeLine;
-document.addEventListener('click', function (e) {
-  var a = e.target.closest ? e.target.closest('a[href="#linemode"]') : null;
-  if (a) { e.preventDefault(); openLine(); }
-});
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLine(); });
-
 var savedZip = null, wantNear = false;
 try { area = localStorage.getItem('dropwatch-area') || 'all'; savedZip = localStorage.getItem('dropwatch-zip'); } catch (e) {}
 wantNear = area === 'near';
@@ -1800,12 +1669,11 @@ fetch('data.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(
   data.areas.forEach(function (a) { a.stores.forEach(function (s) { s._area = a; }); });
   // A remembered area that no longer exists (or "near" without a zip yet) falls back to All.
   if (area !== 'all' && !data.areas.some(function (a) { return a.id === area; })) area = 'all';
-  try { var ln = JSON.parse(localStorage.getItem('dropwatch-line') || 'null'); if (ln) LINE = ln; } catch (e) {}
-  // A shared link (?store=<id>) opens Line mode on that store.
-  var shared = new URLSearchParams(location.search).get('store');
-  if (shared && allStores().some(function (x) { return x.id === shared; })) { LINE.store = shared; LINE.boxes = ''; saveLine(); }
-  renderNext(); renderReleases(); renderFilters(); renderStores(); renderSightings(); renderLine();
-  if (location.hash === '#linemode') openLine();
+  // A shared link (?store=<id>) opens that store's row and scrolls to the store list.
+  var shared = new URLSearchParams(location.search).get('store'), sharedOpen = false;
+  if (shared && allStores().some(function (x) { return x.id === shared; })) { OPEN_ST[shared] = true; ST_ALL = true; sharedOpen = true; }
+  renderNext(); renderReleases(); renderFilters(); renderStores(); renderSightings();
+  if (sharedOpen) { var ss = document.getElementById('storesec'); if (ss) ss.scrollIntoView(); }
   if (WIDE.addEventListener) WIDE.addEventListener('change', renderReleases); else WIDE.addListener(renderReleases);
   if (savedZip) setZip(savedZip, true);
   liveFetch(); setInterval(liveFetch, 45000);
