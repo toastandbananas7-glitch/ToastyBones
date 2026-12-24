@@ -180,7 +180,7 @@
         <h2>DESTROY THE DISCOGRAPHY</h2>
         <p>Every album sends <b>5 random tracks</b> at you — type the titles to shoot them down.
         First letter locks your target. Clear all 5 and the <b>ALBUM BOSS</b> arrives:
-        type the full album title to move on. Survive all 29 albums to win. No saves — fresh run every time.</p>
+        type the full album title to move on. Survive all 30 albums to win. No saves — fresh run every time.</p>
         <p class="hint">Powerups: <b>[1]</b> Multi-Shot &nbsp; <b>[2]</b> Abbreviation Mode &nbsp; <b>[3]</b> Echo Storm &nbsp; <b>[4]</b> CLEAR SCREEN<br>
         Bosses are immune to powerups — those you type with your own two hands.<br>
         Typos cost 25 points. [ESC] drop target &nbsp; [TAB] pause &nbsp; [`] mute</p>
@@ -226,7 +226,7 @@
 <script>
 /* ============================================================
    TOASTYTYPE v2 (ALPHA) — a ToastyBones typing shooter
-   Run = 29 albums in order. Each album: 5 random tracks, then
+   Run = 30 albums in order. Each album: 5 random tracks, then
    the album-title boss. Cover art paths are relative to the
    repo root, exactly as the files are named on GitHub Pages
    (case-sensitive!).
@@ -290,7 +290,9 @@ const ALBUMS = [
 {name:"It Always Fails",cover:"italwaysfails.jpg",tracks:[
 "Ignorant","Backwards","Radio(Active)","Everything's An Ad!","Wake-Up Call","Caving In","Blame","88%","Maximum Rizz","Drifting Away","We Could Be Better","Pick Up Cats","I Kinda Miss Covid...","All The Little Things","20 Years","The Algorithm Hates Me","Draculaura","There's A Tumbleweed Pokemon!"]},
 {name:"Bonewood Graft",cover:"bonewoodgraft.jpg",tracks:[
-"Into The Dark","My Own Little Alien!","Trunk-or-Treat","Icky Sticky!","A Sliver of Me","Brew You!","My Knife's Bigger Than Yours","I'm Just a Ghost","Pretty Sure I'm a Zombie!"]}
+"Into The Dark","My Own Little Alien!","Trunk-or-Treat","Icky Sticky!","A Sliver of Me","Brew You!","My Knife's Bigger Than Yours","I'm Just a Ghost","Pretty Sure I'm a Zombie!"]},
+{name:"A Toasty Christmas Bone",cover:"atcb.jpg",tracks:[
+"After Halloween (Again)","I'm Thanksgiving Up!","Candy Cane Catheter","A Christmas Bidet","Make Your List","Christmas Childhood","That Time of Year Again","Santa's Got Beef","Santa's Little Bombshell","A Temu Christmas","I Hope Your Christmas is Okay","Zombie Rudolph","Pirate Ship For Christmas","Nogged","Homesick","Jillian The Christmas Spider","Next Year Will Come (Fly Away)","Santa's Got a Megaphone","Hollow","Cat Scratch Christmas","Don't Forget About Me!","December 25th","Pirate Ship For Christmas (Alternate)","The Easter Bunny Killed Santa","She Wants The D"]}
 ];
 
 /* ---------- config ---------- */
@@ -307,7 +309,7 @@ const CFG = {
   bossSpeedMult:.5,
   spawnGap:[2.4,1.2],          // seconds ramp
 };
-const KILLS_TO_WIN = ALBUMS.length*(CFG.tracksPerAlbum+1); // 174
+const KILLS_TO_WIN = ALBUMS.length*(CFG.tracksPerAlbum+1); // 180
 
 /* ---------- normalize ---------- */
 function normalize(s){
@@ -522,7 +524,7 @@ function endGame(won){
   const cleared=albumDone.filter(Boolean).length;
   ov.innerHTML=`
     <h1>${won?"DISCOGRAPHY DESTROYED":"GAME OVER"}</h1>
-    <h2>${won?"You survived all 29 albums. Legend.":"The ships got through on \""+ALBUMS[waveIdx].name+"\"."}</h2>
+    <h2>${won?"You survived all 30 albums. Legend.":"The ships got through on \""+ALBUMS[waveIdx].name+"\"."}</h2>
     <table>
       <tr><td>Score</td><td>${Math.max(0,Math.floor(score))}</td></tr>
       <tr><td>Albums completed</td><td>${cleared} / ${ALBUMS.length}</td></tr>

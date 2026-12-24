@@ -340,7 +340,7 @@
     <div class="ov-title">🔥 COLLECTION COMPLETE! 🔥</div>
     <div class="score-big" id="win-score">0</div>
     <div class="score-lbl">METERS CLIMBED</div>
-    <div class="go-sum">All 29 ToastyBones albums unlocked.<br>You are dangerously obsessed. Respect.</div>
+    <div class="go-sum">All 30 ToastyBones albums unlocked.<br>You are dangerously obsessed. Respect.</div>
     <div id="win-best" style="color:#ffd23d;font-family:'VT323',monospace;font-size:1.2rem;letter-spacing:2px;margin-bottom:12px;"></div>
     <button class="ov-btn" id="btn-winretry" style="margin-bottom:10px;">↺ PLAY AGAIN</button>
     <a href="https://toastybones.com" style="color:#2a2a2a;font-size:0.72rem;letter-spacing:2px;text-decoration:none;">← RETURN TO BASE</a>
@@ -407,8 +407,9 @@ const ALBUMS = [
   {name:"spiders bats and black cats", img:'sbabc.jpg', pts:4030},
   {name:"It Always Fails", img:'italwaysfails.jpg', pts:4320},
   {name:"Bonewood Graft", img:'bonewoodgraft.jpg', pts:4620},
+  {name:"A Toasty Christmas Bone", img:'atcb.jpg', pts:4920},
 ];
-const TOTAL_PTS = 4620;
+const TOTAL_PTS = 4920;
 
 const BGM_TRACKS = [
   'gamemusic/BackupYourData.mp3',
@@ -1413,7 +1414,7 @@ function endGame() {
   document.getElementById('go-sum').innerHTML =
     unlockedCount===0
       ? "No albums unlocked. I'm not surprised, just disappointed."
-      : `${unlockedCount} / 29 albums unlocked:<br>`+unlocked.map(a=>a.name).join(' · ');
+      : `${unlockedCount} / 30 albums unlocked:<br>`+unlocked.map(a=>a.name).join(' · ');
   document.getElementById('go-sum').innerHTML =
     `<span style="color:#ff6a6a">Taken out by ${killedBy || 'a long fall'}.</span> <em style="color:#888">${quip(QUIP_DEAD)}</em><br>`
     + document.getElementById('go-sum').innerHTML;
